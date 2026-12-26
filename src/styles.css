@@ -1,0 +1,48 @@
+@import '@fontsource/amiri-quran/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+
+:root {
+  color-scheme: light dark;
+  --ground: #edf2ec;
+  --surface: #ffffff;
+  --ink: #14261e;
+  --muted: #55655c;
+  --line: #c3cfc6;
+  --accent: #f2b632;
+  --highlight: #f8e3ad;
+  --danger: #b3263e;
+  --lazim: #8f1020;
+  --muttasil: #d0202e;
+  --munfasil: #c2410c;
+  --natural: #946200;
+  --ghunna: #187a45;
+  --qalqala: #1763b0;
+  --silent: #66756c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0f1a15;
+    --surface: #1a2821;
+    --ink: #edf2ec;
+    --muted: #a3b2a9;
+    --line: #35463d;
+    --highlight: #2c3a26;
+    --danger: #ff9292;
+    --lazim: #ff6b78;
+    --muttasil: #ff9292;
+    --munfasil: #ffa873;
+    --natural: #ddbb66;
+    --ghunna: #6fd39a;
+    --qalqala: #82b8f5;
+    --silent: #93a39a;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}

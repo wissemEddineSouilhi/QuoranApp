@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">تجويد</string>
+    <string name="title_activity_main">تجويد</string>
+    <string name="package_name">app.tajwid.telephone</string>
+    <string name="custom_url_scheme">app.tajwid.telephone</string>
+</resources>
