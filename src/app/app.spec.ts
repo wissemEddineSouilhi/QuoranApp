@@ -4,16 +4,19 @@ import { FakeEngine, provideFakes } from '../testing/fakes';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AudioEngine } from './core/audio/audio-engine.service';
+import { MESSAGES } from './core/i18n/messages';
 import { PlayerService } from './core/player/player.service';
 import { ReadingService } from './core/reading/reading.service';
 import { RecordingsService } from './core/storage/recordings.service';
 import { SettingsService } from './core/storage/settings.service';
+import { OverlayService } from './core/ui/overlay.service';
 
 describe('App', () => {
   beforeEach(() => {
     // Absent de l'environnement de test.
     Element.prototype.scrollTo ??= () => {};
     Element.prototype.scrollIntoView ??= () => {};
+    HTMLDialogElement.prototype.showModal ??= () => {};
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding()), ...provideFakes()] });
   });
@@ -67,6 +70,16 @@ describe('App', () => {
     page.querySelector<HTMLElement>('footer .primary')!.click();
     await vi.waitFor(() => expect(page.querySelector('.screen h1')?.textContent).toBe('البقرة'));
     expect(reading.isDone(1)).toBe(true);
+  });
+
+  it('propose de télécharger une sourate dans chaque mode', async () => {
+    const page = await open('/home');
+    for (const mode of ['listen', 'read', 'tajweed'] as const) {
+      TestBed.inject(SettingsService).mode.set(mode);
+      TestBed.inject(OverlayService).open({ kind: 'surah', surahId: 112 });
+      await vi.waitFor(() => expect(page.querySelectorAll('app-sheet .list-row'), mode).toHaveLength(2));
+      expect(page.querySelector('app-sheet')?.textContent, mode).toContain(MESSAGES.ar.downloadForOffline);
+    }
   });
 
   it('change de langue et de sens sans redémarrer', async () => {

@@ -92,6 +92,13 @@ export class AudioEngine {
     return this.enqueue(() => NativeAudio.setRepeatMode({ mode }));
   }
 
+  /** Volume de la sourate, de 0 à 1. */
+  setVolume(volume: number): Promise<void> {
+    return this.enqueue(async () => {
+      if (this.mainAsset) await NativeAudio.setVolume({ assetId: this.mainAsset, volume });
+    });
+  }
+
   load(channel: 'reference' | 'voice', file: AudioFile, title: string, artist: string): Promise<void> {
     return this.enqueue(async () => {
       if (this.loaded.has(channel)) await this.unload(channel);

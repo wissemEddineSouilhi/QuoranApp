@@ -46,7 +46,12 @@
           <span class="muted detail">
             @if (readMode()) {
               @if (reading.isDone(surah.id)) { <app-icon name="circle-check" class="ghunna" /> }
-              <bdi>{{ i18n.secondarySurahName(surah.id) }}</bdi> · {{ reading.startedVerse(surah.id) ? i18n.verseOf(reading.startedVerse(surah.id), surah.verseCount) : i18n.verseCount(surah.verseCount) }}
+              @if (downloads.isSaved(surah.id)) { <app-icon name="download" /> }
+              @if (downloads.active()?.surahId === surah.id) {
+                {{ t().downloading(i18n.percent(downloads.active()!.progress)) }}
+              } @else {
+                <bdi>{{ i18n.secondarySurahName(surah.id) }}</bdi> · {{ reading.startedVerse(surah.id) ? i18n.verseOf(reading.startedVerse(surah.id), surah.verseCount) : i18n.verseCount(surah.verseCount) }}
+              }
             } @else {
               @if (downloads.isSaved(surah.id)) { <app-icon name="circle-check" class="ghunna" /> }
               @if (downloads.active(); as active) { @if (active.surahId === surah.id) { <span>{{ t().downloading(i18n.percent(active.progress)) }} ·</span> } }

@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 export type Sheet =
   | { kind: 'surah'; surahId: number }
   | { kind: 'legend' }
+  | { kind: 'sleep' }
   | { kind: 'rule'; ruleId: string }
   | { kind: 'add-to-queue' }
   | { kind: 'confirm'; title: string; message: string; action: string; run: () => void };

@@ -12,10 +12,11 @@ import { OverlayService } from '../core/ui/overlay.service';
 import { CoverComponent } from './cover.component';
 import { IconComponent } from './icon.component';
 import { LocalNumberPipe, LocalTimePipe, SurahNamePipe } from './pipes';
+import { SleepTimerComponent } from './sleep-timer.component';
 
 @Component({
   selector: 'app-sheet',
-  imports: [CoverComponent, IconComponent, LocalNumberPipe, LocalTimePipe, SurahNamePipe],
+  imports: [CoverComponent, IconComponent, LocalNumberPipe, LocalTimePipe, SleepTimerComponent, SurahNamePipe],
   template: `
     <dialog #dialog aria-labelledby="sheet-title" (close)="overlay.close()" (click)="closeFromBackdrop($event)">
       <div class="content">
@@ -27,6 +28,7 @@ import { LocalNumberPipe, LocalTimePipe, SurahNamePipe } from './pipes';
                 <div class="grow"><h2 id="sheet-title">{{ sheet.surahId | surahName }}</h2><p class="muted">{{ i18n.verseCount(surah(sheet.surahId).verseCount) }}@if (settings.mode() !== 'read') { · {{ surah(sheet.surahId).duration | localTime }} }</p></div>
               }
               @case ('legend') { <h2 id="sheet-title" class="grow">{{ t().tajweedColors }}</h2> }
+              @case ('sleep') { <h2 id="sheet-title" class="grow">{{ t().sleepTimer }}</h2> }
               @case ('add-to-queue') { <h2 id="sheet-title" class="grow">{{ t().addSurah }}</h2> }
               @case ('confirm') { <h2 id="sheet-title" class="grow">{{ sheet.title }}</h2> }
               @case ('rule') { <span class="dot {{ rule(sheet.ruleId).color ?? '' }}"></span><h2 id="sheet-title" class="grow">{{ i18n.rule(rule(sheet.ruleId)).title }}</h2> }
@@ -38,22 +40,21 @@ import { LocalNumberPipe, LocalTimePipe, SurahNamePipe } from './pipes';
             @case ('surah') {
               @if (settings.mode() === 'read') {
                 <button type="button" class="list-row" (click)="toggleRead(sheet.surahId)"><app-icon [name]="reading.isDone(sheet.surahId) ? 'circle' : 'circle-check'" />{{ reading.isDone(sheet.surahId) ? t().markAsUnread : t().markAsRead }}</button>
+              } @else if (!player.queue().includes(sheet.surahId)) {
+                <button type="button" class="list-row" (click)="addToQueue(sheet.surahId)"><app-icon name="playlist-add" />{{ t().addToQueue }}</button>
+              }
+              @if (downloads.isSaved(sheet.surahId)) {
+                <button type="button" class="list-row" (click)="library.confirmDelete(sheet.surahId)"><app-icon name="trash" />{{ t().deleteDownload }}</button>
+              } @else if (downloads.active()?.surahId === sheet.surahId) {
+                <button type="button" class="list-row" (click)="cancelDownload()"><app-icon name="x" />{{ t().cancelDownload }}</button>
               } @else {
-                @if (!player.queue().includes(sheet.surahId)) {
-                  <button type="button" class="list-row" (click)="addToQueue(sheet.surahId)"><app-icon name="playlist-add" />{{ t().addToQueue }}</button>
-                }
-                @if (downloads.isSaved(sheet.surahId)) {
-                  <button type="button" class="list-row" (click)="library.confirmDelete(sheet.surahId)"><app-icon name="trash" />{{ t().deleteDownload }}</button>
-                } @else if (downloads.active()?.surahId === sheet.surahId) {
-                  <button type="button" class="list-row" (click)="cancelDownload()"><app-icon name="x" />{{ t().cancelDownload }}</button>
-                } @else {
-                  <button type="button" class="list-row" (click)="download(sheet.surahId)"><app-icon name="download" />{{ t().downloadForOffline }}<span class="muted size">{{ library.size(sheet.surahId) }}</span></button>
-                }
+                <button type="button" class="list-row" (click)="download(sheet.surahId)"><app-icon name="download" />{{ t().downloadForOffline }}<span class="muted size">{{ library.size(sheet.surahId) }}</span></button>
               }
             }
             @case ('legend') {
               @for (item of i18n.colorLegend(); track item.color) { <p class="row legend"><span class="dot {{ item.color }}"></span>{{ item.label }}</p> }
             }
+            @case ('sleep') { <app-sleep-timer /> }
             @case ('add-to-queue') {
               @for (item of available(); track item.id) {
                 <button type="button" class="list-row" (click)="addToQueue(item.id)"><span class="muted number">{{ item.id | localNumber }}</span>{{ item.id | surahName }}</button>

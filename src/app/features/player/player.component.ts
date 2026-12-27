@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { PlayerService } from '../../core/player/player.service';
 import { ShadowingService } from '../../core/player/shadowing.service';
+import { SleepTimerService } from '../../core/player/sleep-timer.service';
 import { DownloadsService } from '../../core/storage/downloads.service';
 import { SettingsService } from '../../core/storage/settings.service';
 import { LibraryService } from '../../core/ui/library.service';
@@ -34,6 +35,7 @@ export class PlayerComponent {
   protected readonly library = inject(LibraryService);
   protected readonly navigation = inject(NavigationService);
   protected readonly overlay = inject(OverlayService);
+  protected readonly sleep = inject(SleepTimerService);
   private readonly router = inject(Router);
 
   protected readonly color = computed(() => coverColor(this.player.surahId()));

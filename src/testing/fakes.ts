@@ -21,6 +21,7 @@ export class FakeEngine {
   queue: number[] = [];
   queueIndex = -1;
   repeat = '';
+  volume = 1;
   readonly calls: string[] = [];
 
   async setQueue(entries: QueueEntry[], index: number, position: number): Promise<void> {
@@ -35,6 +36,10 @@ export class FakeEngine {
 
   async setRepeat(mode: string): Promise<void> {
     this.repeat = mode;
+  }
+
+  async setVolume(volume: number): Promise<void> {
+    this.volume = volume;
   }
 
   async load(channel: 'reference' | 'voice'): Promise<void> {

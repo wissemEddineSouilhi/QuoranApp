@@ -41,6 +41,8 @@ export class PlayerService {
   /** Place dans la file de l'utilisateur, ou -1 si l'on suit l'ordre du mushaf. */
   readonly queueIndex = signal(this.last().fromQueue ? this.queueIds().indexOf(this.last().surahId) : -1);
   readonly repeat = signal(false);
+  /** Demandé par la minuterie de sommeil : ne pas enchaîner après cette sourate. */
+  readonly stopAfterSurah = signal(false);
 
   readonly playing = computed(() => this.engine.main().playing);
   readonly waiting = computed(() => this.engine.main().waiting);
@@ -157,6 +159,11 @@ export class PlayerService {
     void this.syncRepeat();
   }
 
+  setStopAfterSurah(stop: boolean): void {
+    this.stopAfterSurah.set(stop);
+    void this.syncRepeat();
+  }
+
   /** Modifie la file sans couper la sourate en cours. */
   setQueue(ids: number[]): void {
     this.queueIds.set(ids);
@@ -228,7 +235,7 @@ export class PlayerService {
   private async syncRepeat(): Promise<void> {
     if (!this.prepared()) return;
     const isLast = this.order().at(-1) === this.surahId();
-    await this.engine.setRepeat(this.repeat() ? 'one' : isLast ? 'none' : 'all');
+    await this.engine.setRepeat(this.stopAfterSurah() ? 'none' : this.repeat() ? 'one' : isLast ? 'none' : 'all');
   }
 
   private handleSurahChange(surahId: number): void {

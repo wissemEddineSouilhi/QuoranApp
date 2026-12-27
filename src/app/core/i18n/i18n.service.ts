@@ -34,6 +34,13 @@ export class I18nService {
     return formatTime(seconds, this.language());
   }
 
+  /** Durée choisie : « 45 minutes », « 1 h 30 ». */
+  duration(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return this.t().duration(hours, rest, this.number(hours), this.number(rest));
+  }
+
   size(bytes: number): string {
     return formatSize(bytes, this.language());
   }

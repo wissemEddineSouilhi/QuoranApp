@@ -40,6 +40,9 @@ npm test
 | Ouvrir la page des règles, puis mode avion | Les exemples audio fonctionnent |
 | Mode Lecture : écouter un verset, s'enregistrer, se réécouter | Le son reprend normalement après le micro |
 | Mode Lecture : fermer puis rouvrir l'app | La place et le marque-page sont retrouvés |
+| Écoute seule : minuterie de 5 minutes, puis verrouiller l'iPhone | Le son baisse puis s'arrête à l'heure, sans rouvrir l'app |
+| Minuterie « fin de la sourate », iPhone verrouillé | La sourate suivante ne démarre pas |
+| Après l'arrêt, relancer depuis l'écran verrouillé | La sourate reprend au même endroit, au volume normal |
 | Changer de langue pendant la lecture | Le son continue et le titre de l'écran verrouillé change |
 | Forcer le thème sombre, téléphone en clair | L'heure et la batterie restent lisibles |
 | Appel ou débranchement des écouteurs | Le son se met en pause |

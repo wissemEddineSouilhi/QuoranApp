@@ -17,6 +17,9 @@
 
   <div class="row">
     <div class="grow"><h1>{{ player.surahId() | surahName }}</h1><p>{{ i18n.reciter() }}</p></div>
+    @if (settings.mode() === 'listen') {
+      <button type="button" class="sleep" [class.on]="sleep.active()" [attr.aria-label]="t().sleepTimer" (click)="overlay.open({ kind: 'sleep' })"><app-icon name="stopwatch" />@if (sleep.remaining() !== null) { <span>{{ sleep.label() }}</span> }</button>
+    }
     @if (downloading(); as active) {
       <span class="percent">{{ i18n.percent(active.progress) }}</span>
       <button type="button" class="icon-button" [attr.aria-label]="t().cancelDownload" (click)="downloads.cancel()"><app-icon name="x" /></button>
