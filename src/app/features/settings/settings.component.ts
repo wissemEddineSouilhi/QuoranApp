@@ -1,51 +1,71 @@
 import { Component, inject } from '@angular/core';
-import { arabicSize } from '../../core/format';
+import { Language } from '../../core/format';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { PlayerService } from '../../core/player/player.service';
-import { DownloadsService } from '../../core/storage/downloads.service';
-import { RecordingsService } from '../../core/storage/recordings.service';
-import { Mode, SettingsService, TEXT_SIZE } from '../../core/storage/settings.service';
+import { Mode, SettingsService, TEXT_SIZE, Theme } from '../../core/storage/settings.service';
 import { ExerciseSwitchComponent } from '../../shared/exercise-switch.component';
 import { IconComponent } from '../../shared/icon.component';
 import { IconName } from '../../shared/icons';
-import { ArabicNumberPipe } from '../../shared/pipes';
 
-const MODES: { value: Mode; icon: IconName; title: string; description: string }[] = [
-  { value: 'listen', icon: 'headphones', title: 'استماع فقط', description: 'استمع إلى السور من غير تدريب ولا تسجيل' },
-  { value: 'tajweed', icon: 'school', title: 'وضع التجويد', description: 'تدرّب على التلاوة وسجّل صوتك وراجع الأحكام' },
+const MODES = [
+  { value: 'listen', icon: 'headphones', title: 'modeListen', description: 'modeListenHint' },
+  { value: 'tajweed', icon: 'school', title: 'modeTajweed', description: 'modeTajweedHint' },
+] as const satisfies { value: Mode; icon: IconName; title: string; description: string }[];
+/** Chaque langue s'affiche sous son propre nom, pour rester reconnaissable. */
+const LANGUAGES: { value: Language; name: string }[] = [
+  { value: 'ar', name: 'العربية' },
+  { value: 'fr', name: 'Français' },
+  { value: 'en', name: 'English' },
 ];
+const THEMES = [
+  { value: 'auto', name: 'themeAuto' },
+  { value: 'light', name: 'themeLight' },
+  { value: 'dark', name: 'themeDark' },
+] as const satisfies { value: Theme; name: string }[];
 
 @Component({
   selector: 'app-settings',
-  imports: [ExerciseSwitchComponent, IconComponent, ArabicNumberPipe],
+  imports: [ExerciseSwitchComponent, IconComponent],
   template: `
     <main class="page">
-      <h1>الإعدادات</h1>
-      <h2 class="section-title" id="mode-title">طريقة الاستخدام</h2>
+      <h1>{{ t().tabSettings }}</h1>
+      <h2 class="section-title" id="mode-title">{{ t().mode }}</h2>
       <div role="radiogroup" aria-labelledby="mode-title">
         @for (mode of modes; track mode.value) {
           <button type="button" class="mode" role="radio" [attr.aria-checked]="settings.mode() === mode.value" (click)="setMode(mode.value)">
-            <app-icon [name]="mode.icon" /><span class="grow"><b>{{ mode.title }}</b><span class="muted">{{ mode.description }}</span></span>
+            <app-icon [name]="mode.icon" /><span class="grow"><b>{{ t()[mode.title] }}</b><span class="muted">{{ t()[mode.description] }}</span></span>
             <app-icon [name]="settings.mode() === mode.value ? 'circle-check' : 'circle'" />
           </button>
         }
       </div>
       @if (settings.mode() === 'tajweed') {
-        <h2 class="section-title">أسلوب التدريب</h2>
+        <h2 class="section-title">{{ t().exercise }}</h2>
         <app-exercise-switch (changed)="player.pause()" />
-        <p class="muted hint">{{ settings.verseByVerse() ? 'استمع إلى الآية، ثم سجّلها بصوتك، ثم راجعها.' : 'اقرأ مع القارئ دون توقف، والتسجيل اختياري.' }}</p>
+        <p class="muted hint">{{ settings.verseByVerse() ? t().verseByVerseHint : t().shadowingHint }}</p>
       }
 
-      <h2 class="section-title">النص</h2>
-      <label class="row"><span class="grow">حجم النص</span><input type="range" [min]="sizes.min" [max]="sizes.max" [value]="settings.textSize()" (input)="setTextSize($event)" /></label>
-      <p class="quran" [style.font-size.px]="settings.textSize()">ٱللَّهُ ٱلصَّمَ<span class="qalqala">دُ</span></p>
+      <h2 class="section-title" id="language-title">{{ t().language }}</h2>
+      <div class="segments" role="group" aria-labelledby="language-title">
+        @for (language of languages; track language.value) {
+          <button type="button" [lang]="language.value" [attr.aria-pressed]="settings.language() === language.value" (click)="settings.language.set(language.value)">{{ language.name }}</button>
+        }
+      </div>
 
-      <h2 class="section-title">التخزين</h2>
-      <p class="list-row"><span class="grow">السور المحفوظة</span><span class="muted">{{ downloads.saved().length | arNumber }}@if (downloads.saved().length) { · {{ usedSize() }} }</span></p>
-      @if (settings.mode() === 'tajweed') { <p class="list-row"><span class="grow">التسجيلات</span><span class="muted">{{ recordings.all().length | arNumber }}</span></p> }
+      <h2 class="section-title" id="theme-title">{{ t().theme }}</h2>
+      <div class="segments" role="group" aria-labelledby="theme-title">
+        @for (theme of themes; track theme.value) {
+          <button type="button" [attr.aria-pressed]="settings.theme() === theme.value" (click)="settings.theme.set(theme.value)">{{ t()[theme.name] }}</button>
+        }
+      </div>
+      @if (settings.theme() === 'auto') { <p class="muted hint">{{ t().themeAutoHint }}</p> }
 
-      <h2 class="section-title">عن التطبيق</h2>
-      <p>رواية حفص عن عاصم</p>
-      <p class="muted">التلاوة: ماهر المعيقلي. النص: Quran Foundation. التوقيت: QUL.</p>
+      <h2 class="section-title">{{ t().text }}</h2>
+      <label class="row"><span class="grow">{{ t().textSize }}</span><input type="range" [min]="sizes.min" [max]="sizes.max" [value]="settings.textSize()" (input)="setTextSize($event)" /></label>
+      <p class="quran" lang="ar" [style.font-size.px]="settings.textSize()">ٱللَّهُ ٱلصَّمَ<span class="qalqala">دُ</span></p>
+
+      <h2 class="section-title">{{ t().about }}</h2>
+      <p>{{ t().riwaya }}</p>
+      <p class="muted">{{ t().credits }}</p>
     </main>
   `,
   styles: `
@@ -55,21 +75,19 @@ const MODES: { value: Mode; icon: IconName; title: string; description: string }
     .mode[aria-checked='true'] { border-color: var(--accent); }
     .mode[aria-checked='true'] app-icon:last-child { color: var(--ghunna); }
     app-exercise-switch { display: block; margin-top: 0.5rem; }
+    .section-title + .segments { margin-top: 0.5rem; }
     .hint { margin-top: 0.5rem; }
     input { flex: 2; height: 2.75rem; accent-color: var(--accent); }
   `,
 })
 export class SettingsComponent {
+  protected readonly t = inject(I18nService).t;
   protected readonly settings = inject(SettingsService);
-  protected readonly downloads = inject(DownloadsService);
-  protected readonly recordings = inject(RecordingsService);
   protected readonly player = inject(PlayerService);
   protected readonly modes = MODES;
+  protected readonly languages = LANGUAGES;
+  protected readonly themes = THEMES;
   protected readonly sizes = TEXT_SIZE;
-
-  protected usedSize(): string {
-    return arabicSize(this.downloads.usedBytes());
-  }
 
   protected setMode(mode: Mode): void {
     if (mode === this.settings.mode()) return;

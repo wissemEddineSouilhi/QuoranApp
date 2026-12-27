@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { I18nService } from '../core/i18n/i18n.service';
 import { PlayerService } from '../core/player/player.service';
 import { IconComponent } from './icon.component';
 
@@ -6,7 +7,7 @@ import { IconComponent } from './icon.component';
   selector: 'app-play-button',
   imports: [IconComponent],
   template: `
-    <button type="button" class="icon-button" [attr.aria-label]="player.playing() ? 'إيقاف مؤقت' : 'تشغيل'" [attr.aria-busy]="player.waiting()" (click)="player.toggle()">
+    <button type="button" class="icon-button" [attr.aria-label]="player.playing() ? t().pause : t().play" [attr.aria-busy]="player.waiting()" (click)="player.toggle()">
       <app-icon [name]="player.playing() ? (player.waiting() ? 'loader-2' : 'player-pause') : 'player-play'" [class.spin]="player.playing() && player.waiting()" />
     </button>
   `,
@@ -16,5 +17,6 @@ import { IconComponent } from './icon.component';
   `,
 })
 export class PlayButtonComponent {
+  protected readonly t = inject(I18nService).t;
   protected readonly player = inject(PlayerService);
 }

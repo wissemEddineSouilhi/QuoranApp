@@ -1,7 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { arabicNumber } from '../core/format';
+import { I18nService } from '../core/i18n/i18n.service';
 import { PlayerService } from '../core/player/player.service';
-import { RECITER } from '../core/reciter';
 import { SettingsService } from '../core/storage/settings.service';
 import { NavigationService } from '../core/ui/navigation.service';
 import { OverlayService } from '../core/ui/overlay.service';
@@ -15,15 +14,15 @@ import { PlayButtonComponent } from './play-button.component';
   imports: [CoverComponent, IconComponent, PlayButtonComponent],
   host: { '[style.background]': 'color()' },
   template: `
-    <button type="button" class="open" aria-label="فتح المشغّل" (click)="navigation.openPlayer()">
+    <button type="button" class="open" [attr.aria-label]="t().openPlayer" (click)="navigation.openPlayer()">
       <app-cover [surahId]="player.surahId()" />
-      <span class="grow"><b>{{ player.surah().name }}</b><span class="detail">{{ detail() }}</span></span>
+      <span class="grow"><b>{{ i18n.surahName(player.surahId()) }}</b><span class="detail">{{ detail() }}</span></span>
     </button>
     @if (settings.verseByVerse()) {
-      <button type="button" class="icon-button" aria-label="تابع التدريب" (click)="navigation.openPlayer()"><app-icon name="microphone" /></button>
+      <button type="button" class="icon-button" [attr.aria-label]="t().continuePractice" (click)="navigation.openPlayer()"><app-icon name="microphone" /></button>
     } @else {
       <app-play-button />
-      <button type="button" class="icon-button" aria-label="السورة التالية" (click)="next()"><app-icon name="player-track-next" /></button>
+      <button type="button" class="icon-button" [attr.aria-label]="t().nextSurah" (click)="next()"><app-icon name="player-track-next" /></button>
     }
     <span class="progress" [style.width.%]="progress()"></span>
   `,
@@ -36,6 +35,8 @@ import { PlayButtonComponent } from './play-button.component';
   `,
 })
 export class MiniPlayerComponent {
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
   protected readonly player = inject(PlayerService);
   protected readonly settings = inject(SettingsService);
   protected readonly navigation = inject(NavigationService);
@@ -44,10 +45,12 @@ export class MiniPlayerComponent {
   protected readonly color = computed(() => coverColor(this.player.surahId()));
   protected readonly progress = computed(() => Math.min(100, (this.player.position() / this.player.duration()) * 100));
   protected readonly detail = computed(() =>
-    this.settings.verseByVerse() ? `آية بآية، الآية ${arabicNumber(this.player.currentVerse())}` : RECITER.name,
+    this.settings.verseByVerse()
+      ? `${this.t().verseByVerse} · ${this.t().verse(this.i18n.number(this.player.currentVerse()))}`
+      : this.i18n.reciter(),
   );
 
   protected next(): void {
-    if (!this.player.next()) this.overlay.notify('هذه آخر سورة');
+    if (!this.player.next()) this.overlay.notify(this.t().lastSurah);
   }
 }

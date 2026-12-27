@@ -1,23 +1,13 @@
 import { SurahInfo } from '../data/surahs';
 
-/** Autres orthographes courantes, en plus du nom affiché. */
+/** Autres orthographes courantes, en plus des noms français et anglais. */
 const ALIASES: Readonly<Record<number, readonly string[]>> = {
   2: ['Al Bakara'],
   3: ['Ali Imran'],
-  4: ['An Nisa'],
-  10: ['Yunus', 'Younouss'],
-  11: ['Hud'],
-  12: ['Yusuf', 'Youssef', 'Youssof'],
-  24: ['An Nur'],
-  29: ['Al Ankabut'],
-  31: ['Luqman', 'Loqman'],
-  36: ['Ya Sin', 'Yasin'],
-  47: ['Muhammad'],
-  52: ['At Tur'],
-  55: ['Ar Rahman'],
-  67: ['Al Mulk'],
-  71: ['Nuh'],
-  106: ['Quraysh', 'Koreich'],
+  10: ['Younouss'],
+  12: ['Youssef', 'Youssof'],
+  31: ['Loqman'],
+  106: ['Koreich'],
 };
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -45,6 +35,6 @@ export function searchSurahs(surahs: readonly SurahInfo[], query: string): reado
   if (/^\d+$/.test(value)) return surahs.filter((surah) => surah.id === Number(value));
   const search = compact(value);
   return surahs.filter((surah) =>
-    [surah.name, surah.latinName, ...(ALIASES[surah.id] ?? [])].some((name) => compact(name).includes(search)),
+    [surah.name, surah.latinName, surah.englishName, ...(ALIASES[surah.id] ?? [])].some((name) => compact(name).includes(search)),
   );
 }

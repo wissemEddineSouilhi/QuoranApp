@@ -3,7 +3,8 @@ import { FakeDownloads, FakeEngine, provideFakes } from '../../../testing/fakes'
 import { AudioEngine } from '../audio/audio-engine.service';
 import { DownloadsService } from '../storage/downloads.service';
 import { OverlayService } from '../ui/overlay.service';
-import { OFFLINE_MESSAGE, PlayerService } from './player.service';
+import { MESSAGES } from '../i18n/messages';
+import { PlayerService } from './player.service';
 
 describe('PlayerService', () => {
   let player: PlayerService;
@@ -85,7 +86,7 @@ describe('PlayerService', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     await player.start(2);
     expect(player.playing()).toBe(false);
-    expect(TestBed.inject(OverlayService).message()).toBe(OFFLINE_MESSAGE);
+    expect(TestBed.inject(OverlayService).message()).toBe(MESSAGES.ar.offline);
     (TestBed.inject(DownloadsService) as unknown as FakeDownloads).saved.set([2]);
     await player.play();
     expect(player.playing()).toBe(true);

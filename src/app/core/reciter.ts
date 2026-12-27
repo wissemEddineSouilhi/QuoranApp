@@ -1,6 +1,7 @@
 /** Seul récitant de la première version. Une autre lecture (Qaloun) ajoutera une entrée de ce type. */
 export const RECITER = {
   name: 'ماهر المعيقلي',
+  latinName: 'Maher al-Muaiqly',
   /** Identifiant dans QUL. */
   recitationId: 65,
   audioBase: 'https://audio-cdn.tarteel.ai/quran/surah/maherAlMuaiqly/murattal/mp3',

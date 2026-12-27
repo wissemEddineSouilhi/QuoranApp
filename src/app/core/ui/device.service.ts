@@ -15,10 +15,10 @@ export class DeviceService {
     (awake ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => undefined);
   }
 
-  /** Heure et batterie en blanc sur les pages à fond coloré, sinon selon le thème du téléphone. */
-  setColoredBackground(colored: boolean): void {
+  /** Heure et batterie en blanc sur un fond sombre, en noir sur un fond clair. */
+  setDarkBackground(dark: boolean): void {
     if (Capacitor.isNativePlatform()) {
-      StatusBar.setStyle({ style: colored ? Style.Dark : Style.Default }).catch(() => undefined);
+      StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
     }
   }
 }

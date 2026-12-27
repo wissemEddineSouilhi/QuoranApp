@@ -1,12 +1,12 @@
 import { Component, computed, effect, inject, OnDestroy, signal, viewChild } from '@angular/core';
-import { arabicNumber, arabicVerseCount } from '../../core/format';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { PlayerService } from '../../core/player/player.service';
 import { ShadowingService } from '../../core/player/shadowing.service';
-import { RECITER } from '../../core/reciter';
 import { SettingsService } from '../../core/storage/settings.service';
 import { OverlayService } from '../../core/ui/overlay.service';
 import { Router } from '@angular/router';
 import { IconComponent } from '../../shared/icon.component';
+import { SurahNamePipe } from '../../shared/pipes';
 import { PlayButtonComponent } from '../../shared/play-button.component';
 import { SeekBarComponent } from '../../shared/seek-bar.component';
 import { VerseListComponent } from '../../shared/verse-list.component';
@@ -17,12 +17,14 @@ const FULLSCREEN_EXTRA_SIZE = 5;
 
 @Component({
   selector: 'app-reader',
-  imports: [IconComponent, PlayButtonComponent, SeekBarComponent, VerseListComponent],
+  imports: [IconComponent, SurahNamePipe, PlayButtonComponent, SeekBarComponent, VerseListComponent],
   templateUrl: './reader.component.html',
   styleUrl: './reader.component.css',
   host: { '[class.fullscreen]': 'fullscreen()', '(document:keydown.escape)': 'fullscreen.set(false)' },
 })
 export class ReaderComponent implements OnDestroy {
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
   protected readonly player = inject(PlayerService);
   protected readonly shadowing = inject(ShadowingService);
   protected readonly settings = inject(SettingsService);
@@ -30,16 +32,15 @@ export class ReaderComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly verses = viewChild.required(VerseListComponent);
 
-  protected readonly reciter = RECITER.name;
   protected readonly fullscreen = signal(false);
   protected readonly controls = signal(true);
   protected readonly textSize = computed(() => this.settings.textSize() + (this.fullscreen() ? FULLSCREEN_EXTRA_SIZE : 0));
   protected readonly following = computed(() => this.verses().following());
-  protected readonly verseLabel = computed(() => `الآية ${arabicNumber(this.player.currentVerse())}`);
+  protected readonly verseLabel = computed(() => this.t().verse(this.i18n.number(this.player.currentVerse())));
   protected readonly subtitle = computed(() =>
     this.player.queueIndex() >= 0
-      ? `السورة ${arabicNumber(this.player.queueIndex() + 1)} من ${arabicNumber(this.player.queue().length)}`
-      : arabicVerseCount(this.player.surah().verseCount),
+      ? this.i18n.surahOf(this.player.queueIndex() + 1, this.player.queue().length)
+      : this.i18n.verseCount(this.player.surah().verseCount),
   );
 
   private hideTimer?: ReturnType<typeof setTimeout>;
@@ -69,7 +70,7 @@ export class ReaderComponent implements OnDestroy {
   }
 
   protected goToVerse(delta: number): void {
-    if (this.shadowing.recording()) return this.overlay.notify('أوقف التسجيل أولًا');
+    if (this.shadowing.recording()) return this.overlay.notify(this.t().stopRecordingFirst);
     void this.player.seekToVerse(this.player.currentVerse() + delta);
     this.verses().follow();
     this.showControls();
@@ -86,7 +87,7 @@ export class ReaderComponent implements OnDestroy {
     if (this.tapTimer !== undefined) {
       clearTimeout(this.tapTimer);
       this.tapTimer = undefined;
-      this.overlay.notify(this.player.playing() ? 'إيقاف مؤقت' : 'تشغيل');
+      this.overlay.notify(this.player.playing() ? this.t().pause : this.t().play);
       void this.player.toggle();
       return;
     }

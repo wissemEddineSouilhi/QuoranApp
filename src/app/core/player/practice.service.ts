@@ -1,10 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { AudioRecorder } from '../audio/audio-recorder.service';
+import { I18nService } from '../i18n/i18n.service';
 import { Recording, RecordingsService } from '../storage/recordings.service';
 import { OverlayService } from '../ui/overlay.service';
 import { PlayerService } from './player.service';
 import { SamplePlayer } from './sample-player.service';
-import { MICROPHONE_REFUSED } from './shadowing.service';
 
 /** `listen` : à écouter. `listening` : écoute en cours. `recite` : à réciter. `review` : à réécouter. */
 export type PracticeStep = 'listen' | 'listening' | 'recite' | 'review';
@@ -17,6 +17,7 @@ export class PracticeService {
   private readonly recorder = inject(AudioRecorder);
   private readonly recordings = inject(RecordingsService);
   private readonly overlay = inject(OverlayService);
+  private readonly i18n = inject(I18nService);
 
   readonly step = signal<PracticeStep>('listen');
   readonly recording = signal(false);
@@ -63,11 +64,11 @@ export class PracticeService {
         this.recording.set(true);
         this.step.set('recite');
       } else {
-        this.overlay.notify(MICROPHONE_REFUSED);
+        this.overlay.notify(this.i18n.t().microphoneRefused);
       }
     } catch (error) {
       console.error(error);
-      this.overlay.notify('تعذّر بدء التسجيل');
+      this.overlay.notify(this.i18n.t().recordingFailed);
     } finally {
       this.busy.set(false);
     }
@@ -89,7 +90,7 @@ export class PracticeService {
       this.step.set('review');
     } catch (error) {
       console.error(error);
-      this.overlay.notify('تعذّر حفظ التسجيل');
+      this.overlay.notify(this.i18n.t().recordingNotSaved);
     } finally {
       this.busy.set(false);
     }

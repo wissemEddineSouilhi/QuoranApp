@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ruleById } from '../../core/data/rules';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { SamplePlayer } from '../../core/player/sample-player.service';
 import { IconComponent } from '../../shared/icon.component';
 
@@ -9,21 +10,22 @@ import { IconComponent } from '../../shared/icon.component';
   imports: [RouterLink, IconComponent],
   template: `
     <main class="page">
-      <div class="row back"><a class="icon-button" routerLink="/rules" aria-label="رجوع"><app-icon name="chevron-right" /></a><span class="muted">{{ rule()?.chapter }}</span></div>
+      <div class="row back"><a class="icon-button" routerLink="/rules" [attr.aria-label]="t().back"><app-icon name="chevron-right" class="directional" /></a><span class="muted">{{ i18n.chapter(rule()?.chapter ?? '') }}</span></div>
       @if (rule(); as rule) {
-        <h1 class="row"><span class="dot {{ rule.color ?? '' }}"></span>{{ rule.title }}</h1>
-        <p class="description">{{ rule.description }}</p>
-        <h2 class="section-title">الحروف</h2>
-        <p class="letters">{{ rule.letters }}</p>
+        @let text = i18n.rule(rule);
+        <h1 class="row"><span class="dot {{ rule.color ?? '' }}"></span>{{ text.title }}</h1>
+        <p class="description">{{ text.description }}</p>
+        <h2 class="section-title">{{ t().letters }}</h2>
+        <p class="letters">{{ text.letters }}</p>
         @if (rule.example; as example) {
-          <h2 class="section-title">مثال</h2>
-          <p class="quran example">@for (part of parts(); track $index) {<span [class]="part.colored ? rule.color : null">{{ part.text }}</span>}</p>
-          <p class="muted reference">{{ example.reference }}</p>
+          <h2 class="section-title">{{ t().example }}</h2>
+          <p class="quran example" lang="ar">@for (part of parts(); track $index) {<span [class]="part.colored ? rule.color : null">{{ part.text }}</span>}</p>
+          <p class="muted reference">{{ i18n.reference(example) }}</p>
           <button type="button" class="button primary" (click)="active() ? samples.stop() : samples.playRule(rule)">
-            <app-icon [name]="active() ? 'player-stop' : 'volume'" />{{ active() ? 'إيقاف' : 'استمع بصوت ماهر المعيقلي' }}
+            <app-icon [name]="active() ? 'player-stop' : 'volume'" />{{ active() ? t().stop : t().listenToReciter }}
           </button>
         }
-        <p class="muted note">{{ rule.color ? 'لهذا الحكم لون في النص.' : 'لا لون لهذا الحكم في النص.' }}</p>
+        <p class="muted note">{{ rule.color ? t().ruleHasColor : t().ruleHasNoColor }}</p>
       }
     </main>
   `,
@@ -39,6 +41,8 @@ import { IconComponent } from '../../shared/icon.component';
   `,
 })
 export class RuleComponent implements OnDestroy {
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
   protected readonly samples = inject(SamplePlayer);
   /** Identifiant pris dans l'adresse de la page. */
   readonly id = input.required<string>();

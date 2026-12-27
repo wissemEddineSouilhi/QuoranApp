@@ -33,6 +33,17 @@ describe('App', () => {
     expect(page.querySelectorAll('.page .list-row')).toHaveLength(37);
   });
 
+  it('change de langue et de sens sans redémarrer', async () => {
+    const page = await open('/home');
+    expect(document.documentElement.dir).toBe('rtl');
+    TestBed.inject(SettingsService).language.set('fr');
+    await vi.waitFor(() => expect(page.querySelector('.screen h1')?.textContent).toBe('Sourates'));
+    expect(document.documentElement.dir).toBe('ltr');
+    expect(document.documentElement.lang).toBe('fr');
+    expect(page.querySelector('.surah .name')?.textContent).toBe('Al Fatiha');
+    expect(page.querySelector('.surah .detail')?.textContent).toContain('0:32');
+  });
+
   it('affiche chaque écran', async () => {
     TestBed.inject(SettingsService).mode.set('tajweed');
     const page = await open('/home');

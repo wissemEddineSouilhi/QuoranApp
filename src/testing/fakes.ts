@@ -139,7 +139,6 @@ export class FakeDownloads {
   readonly saved = signal<number[]>([]);
   readonly active = signal(null);
   isSaved = (surahId: number) => this.saved().includes(surahId);
-  usedBytes = () => 0;
   audio = async () => ({ blob: new Blob() });
 }
 

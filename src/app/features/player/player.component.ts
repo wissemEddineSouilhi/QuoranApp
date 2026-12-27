@@ -1,9 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { arabicNumber } from '../../core/format';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { PlayerService } from '../../core/player/player.service';
 import { ShadowingService } from '../../core/player/shadowing.service';
-import { RECITER } from '../../core/reciter';
 import { DownloadsService } from '../../core/storage/downloads.service';
 import { SettingsService } from '../../core/storage/settings.service';
 import { LibraryService } from '../../core/ui/library.service';
@@ -13,19 +12,21 @@ import { CoverComponent } from '../../shared/cover.component';
 import { coverColor } from '../../shared/cover.service';
 import { ExerciseSwitchComponent } from '../../shared/exercise-switch.component';
 import { IconComponent } from '../../shared/icon.component';
-import { ArabicNumberPipe } from '../../shared/pipes';
+import { SurahNamePipe } from '../../shared/pipes';
 import { PlayButtonComponent } from '../../shared/play-button.component';
 import { SeekBarComponent } from '../../shared/seek-bar.component';
 import { VerseListComponent } from '../../shared/verse-list.component';
 
 @Component({
   selector: 'app-player',
-  imports: [CoverComponent, ExerciseSwitchComponent, IconComponent, ArabicNumberPipe, PlayButtonComponent, SeekBarComponent, VerseListComponent],
+  imports: [CoverComponent, ExerciseSwitchComponent, IconComponent, SurahNamePipe, PlayButtonComponent, SeekBarComponent, VerseListComponent],
   templateUrl: './player.component.html',
   styleUrl: './player.component.css',
   host: { '[style.background]': 'color()' },
 })
 export class PlayerComponent {
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
   protected readonly player = inject(PlayerService);
   protected readonly shadowing = inject(ShadowingService);
   protected readonly settings = inject(SettingsService);
@@ -35,10 +36,9 @@ export class PlayerComponent {
   protected readonly overlay = inject(OverlayService);
   private readonly router = inject(Router);
 
-  protected readonly reciter = RECITER.name;
   protected readonly color = computed(() => coverColor(this.player.surahId()));
   protected readonly verseLabel = computed(() =>
-    this.player.verses() ? `الآية ${arabicNumber(this.player.currentVerse())}` : '',
+    this.player.verses() ? this.t().verse(this.i18n.number(this.player.currentVerse())) : '',
   );
   protected readonly downloading = computed(() => {
     const active = this.downloads.active();
@@ -50,12 +50,12 @@ export class PlayerComponent {
   }
 
   protected next(): void {
-    if (!this.blocked() && !this.player.next()) this.overlay.notify('هذه آخر سورة');
+    if (!this.blocked() && !this.player.next()) this.overlay.notify(this.t().lastSurah);
   }
 
   protected toggleRepeat(): void {
     this.player.toggleRepeat();
-    this.overlay.notify(this.player.repeat() ? 'ستتكرر السورة' : 'أُوقف التكرار');
+    this.overlay.notify(this.player.repeat() ? this.t().repeatOn : this.t().repeatOff);
   }
 
   protected openText(): void {
@@ -68,7 +68,7 @@ export class PlayerComponent {
 
   /** Changer de sourate pendant l'enregistrement décalerait la voix. */
   private blocked(): boolean {
-    if (this.shadowing.recording()) this.overlay.notify('أوقف التسجيل أولًا');
+    if (this.shadowing.recording()) this.overlay.notify(this.t().stopRecordingFirst);
     return this.shadowing.recording();
   }
 }

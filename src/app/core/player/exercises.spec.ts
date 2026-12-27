@@ -7,7 +7,8 @@ import { OverlayService } from '../ui/overlay.service';
 import { PlayerService } from './player.service';
 import { PracticeService } from './practice.service';
 import { SamplePlayer } from './sample-player.service';
-import { MICROPHONE_REFUSED, ShadowingService } from './shadowing.service';
+import { MESSAGES } from '../i18n/messages';
+import { ShadowingService } from './shadowing.service';
 
 describe('exercices', () => {
   let engine: FakeEngine;
@@ -86,7 +87,7 @@ describe('exercices', () => {
       await shadowing.start();
       expect(shadowing.recording()).toBe(false);
       expect(player.playing()).toBe(false);
-      expect(TestBed.inject(OverlayService).message()).toBe(MICROPHONE_REFUSED);
+      expect(TestBed.inject(OverlayService).message()).toBe(MESSAGES.ar.microphoneRefused);
     });
   });
 

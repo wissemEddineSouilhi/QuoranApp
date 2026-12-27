@@ -3,7 +3,7 @@ import { filter, firstValueFrom, map, race, take, timer } from 'rxjs';
 import { AudioEngine } from '../audio/audio-engine.service';
 import { alignMp3 } from '../audio/mp3';
 import { TAJWEED_RULES, TajweedRule } from '../data/rules';
-import { surahById } from '../data/surahs';
+import { I18nService } from '../i18n/i18n.service';
 import { RECITER, remoteAudioUrl } from '../reciter';
 import { DownloadsService, fetchRange } from '../storage/downloads.service';
 import { AudioFile, FileStore } from '../storage/file-store.service';
@@ -28,6 +28,7 @@ export class SamplePlayer {
   private readonly recordings = inject(RecordingsService);
   private readonly files = inject(FileStore);
   private readonly overlay = inject(OverlayService);
+  private readonly i18n = inject(I18nService);
 
   private readonly requested = signal<Sample | null>(null);
   private readonly preparing = signal(false);
@@ -67,7 +68,7 @@ export class SamplePlayer {
         if (!saved) await this.saveClip(rule);
         this.referenceKey = `rule-${rule.id}`;
         const file = await this.files.audio('downloads', clipPath(rule.id));
-        await this.engine.load('reference', file, rule.title, RECITER.name);
+        await this.engine.load('reference', file, this.i18n.rule(rule).title, this.i18n.reciter());
         if (isCurrent()) await this.engine.play('reference', 0);
       }
       return this.waitForEnd('reference', isCurrent);
@@ -140,7 +141,7 @@ export class SamplePlayer {
     } catch (error) {
       console.error(error);
       if (isCurrent()) {
-        this.overlay.notify(navigator.onLine ? 'تعذّر تشغيل الصوت' : 'يحتاج هذا الصوت إلى الاتصال بالإنترنت');
+        this.overlay.notify(navigator.onLine ? this.i18n.t().playFailed : this.i18n.t().soundNeedsInternet);
       }
       return false;
     } finally {
@@ -207,13 +208,13 @@ export class SamplePlayer {
     if (!saved && !navigator.onLine) throw new Error('Hors ligne');
     const file: AudioFile = saved ? await this.downloads.audio(surahId) : { url: remoteAudioUrl(surahId) };
     this.referenceKey = '';
-    await this.engine.load('reference', file, `سورة ${surahById(surahId).name}`, RECITER.name);
+    await this.engine.load('reference', file, this.i18n.surahTitle(surahId), this.i18n.reciter());
     this.referenceKey = key;
   }
 
   private async loadVoice(recording: Recording): Promise<void> {
     const file = await this.recordings.audio(recording.id);
-    await this.engine.load('voice', file, 'تسجيلي', `سورة ${surahById(recording.surahId).name}`);
+    await this.engine.load('voice', file, this.i18n.t().myRecording, this.i18n.surahTitle(recording.surahId));
   }
 
   private async saveClip(rule: TajweedRule): Promise<void> {

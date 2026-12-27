@@ -6,7 +6,7 @@
 @import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --ground: #edf2ec;
   --card: #fbfcfa;
   --panel: #14261e;
@@ -29,25 +29,24 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #0f1c16;
-    --card: #192a22;
-    --panel: #20352b;
-    --ink: #eaf1ea;
-    --muted: #a6b8ac;
-    --line: #2a3d33;
-    --highlight: #4a3f17;
-    --record: #e0526a;
-    --on-record: #2a060d;
-    --lazim: #ff6b78;
-    --muttasil: #ff9292;
-    --munfasil: #ffa873;
-    --natural: #ddbb66;
-    --ghunna: #6fd39a;
-    --qalqala: #82b8f5;
-    --silent: #93a39a;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #0f1c16;
+  --card: #192a22;
+  --panel: #20352b;
+  --ink: #eaf1ea;
+  --muted: #a6b8ac;
+  --line: #2a3d33;
+  --highlight: #4a3f17;
+  --record: #e0526a;
+  --on-record: #2a060d;
+  --lazim: #ff6b78;
+  --muttasil: #ff9292;
+  --munfasil: #ffa873;
+  --natural: #ddbb66;
+  --ghunna: #6fd39a;
+  --qalqala: #82b8f5;
+  --silent: #93a39a;
 }
 
 *,
@@ -212,6 +211,7 @@ b {
 }
 
 .quran {
+  direction: rtl;
   font-family: 'Amiri Quran', serif;
   line-height: 2.25;
   text-align: center;
@@ -237,6 +237,11 @@ b {
 .ghunna.ghunna { color: var(--ghunna); }
 .qalqala.qalqala { color: var(--qalqala); }
 .silent.silent { color: var(--silent); }
+
+/* Flèches « retour » et « suite » : dessinées pour l'arabe, inversées ailleurs. */
+[dir='ltr'] .directional {
+  transform: scaleX(-1);
+}
 
 .spin {
   animation: spin 1s linear infinite;

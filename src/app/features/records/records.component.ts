@@ -1,32 +1,31 @@
 import { Component, computed, inject, OnDestroy } from '@angular/core';
-import { surahById } from '../../core/data/surahs';
-import { arabicDay, arabicNumber } from '../../core/format';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { SamplePlayer } from '../../core/player/sample-player.service';
 import { Recording, RecordingsService } from '../../core/storage/recordings.service';
 import { NavigationService } from '../../core/ui/navigation.service';
 import { OverlayService } from '../../core/ui/overlay.service';
 import { IconComponent } from '../../shared/icon.component';
-import { ArabicTimePipe } from '../../shared/pipes';
+import { LocalTimePipe } from '../../shared/pipes';
 
 @Component({
   selector: 'app-records',
-  imports: [IconComponent, ArabicTimePipe],
+  imports: [IconComponent, LocalTimePipe],
   template: `
     <main class="page">
-      <h1>تسجيلاتي</h1>
+      <h1>{{ t().tabRecords }}</h1>
       @for (day of days(); track day.name) {
         <h2 class="section-title">{{ day.name }}</h2>
         @for (recording of day.recordings; track recording.id) {
           <div class="item">
-            <button type="button" class="icon-button primary" [attr.aria-label]="samples.isActive('recording', recording.id) ? 'إيقاف التسجيل' : 'تشغيل التسجيل'" (click)="play(recording)"><app-icon [name]="samples.isActive('recording', recording.id) ? 'player-stop' : 'player-play'" /></button>
-            <div class="grow title"><b>{{ title(recording) }}</b><p class="muted">{{ recording.exercise === 'verse' ? 'آية بآية' : 'Shadowing' }} · {{ recording.duration | arTime }}</p></div>
-            <button type="button" class="icon-button" [class.primary]="samples.isActive('comparison', recording.id)" [attr.aria-label]="samples.isActive('comparison', recording.id) ? 'إيقاف المقارنة' : 'قارن مع ماهر'" (click)="compare(recording)"><app-icon [name]="samples.isActive('comparison', recording.id) ? 'player-stop' : 'arrows-left-right'" /></button>
-            <button type="button" class="icon-button" aria-label="حذف التسجيل" (click)="confirmDelete(recording)"><app-icon name="trash" /></button>
+            <button type="button" class="icon-button primary" [attr.aria-label]="samples.isActive('recording', recording.id) ? t().stop : t().playRecording" (click)="play(recording)"><app-icon [name]="samples.isActive('recording', recording.id) ? 'player-stop' : 'player-play'" /></button>
+            <div class="grow title"><b>{{ title(recording) }}</b><p class="muted">{{ recording.exercise === 'verse' ? t().verseByVerse : 'Shadowing' }} · {{ recording.duration | localTime }}</p></div>
+            <button type="button" class="icon-button" [class.primary]="samples.isActive('comparison', recording.id)" [attr.aria-label]="samples.isActive('comparison', recording.id) ? t().stopComparison : t().compareWithReciter" (click)="compare(recording)"><app-icon [name]="samples.isActive('comparison', recording.id) ? 'player-stop' : 'arrows-left-right'" /></button>
+            <button type="button" class="icon-button" [attr.aria-label]="t().deleteRecording" (click)="confirmDelete(recording)"><app-icon name="trash" /></button>
           </div>
         }
       } @empty {
-        <p class="muted empty">لا توجد تسجيلات بعد</p>
-        <button type="button" class="button primary" (click)="navigation.openPlayer()">ابدأ التدريب</button>
+        <p class="muted empty">{{ t().noRecordings }}</p>
+        <button type="button" class="button primary" (click)="navigation.openPlayer()">{{ t().startPractice }}</button>
       }
     </main>
   `,
@@ -38,6 +37,8 @@ import { ArabicTimePipe } from '../../shared/pipes';
   `,
 })
 export class RecordsComponent implements OnDestroy {
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
   protected readonly samples = inject(SamplePlayer);
   protected readonly navigation = inject(NavigationService);
   private readonly recordings = inject(RecordingsService);
@@ -46,7 +47,7 @@ export class RecordsComponent implements OnDestroy {
   protected readonly days = computed(() => {
     const days: { name: string; recordings: Recording[] }[] = [];
     for (const recording of this.recordings.all()) {
-      const name = arabicDay(recording.createdAt);
+      const name = this.i18n.day(recording.createdAt);
       if (days.at(-1)?.name !== name) days.push({ name, recordings: [] });
       days.at(-1)!.recordings.push(recording);
     }
@@ -58,8 +59,8 @@ export class RecordsComponent implements OnDestroy {
   }
 
   protected title(recording: Recording): string {
-    const name = surahById(recording.surahId).name;
-    return recording.verse === null ? name : `${name}، الآية ${arabicNumber(recording.verse)}`;
+    const name = this.i18n.surahName(recording.surahId);
+    return recording.verse === null ? name : this.t().recordingTitle(name, this.i18n.number(recording.verse));
   }
 
   protected play(recording: Recording): void {
@@ -75,9 +76,9 @@ export class RecordsComponent implements OnDestroy {
   protected confirmDelete(recording: Recording): void {
     this.overlay.open({
       kind: 'confirm',
-      title: 'حذف التسجيل؟',
-      message: `${this.title(recording)}. لا يمكن استرجاع التسجيل بعد حذفه.`,
-      action: 'حذف التسجيل',
+      title: this.t().deleteRecordingTitle,
+      message: this.t().deleteRecordingMessage(this.title(recording)),
+      action: this.t().deleteRecording,
       run: () => {
         void this.samples.stop();
         void this.recordings.delete(recording.id);

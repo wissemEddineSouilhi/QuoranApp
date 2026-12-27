@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <title>تجويد</title>
+  <!-- Évite un éclair blanc en mode sombre ; ThemeService prend ensuite le relais. -->
+  <script>if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';</script>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/x-icon" href="favicon.ico">

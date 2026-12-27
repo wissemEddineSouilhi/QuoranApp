@@ -1,8 +1,9 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { AudioEngine, QueueEntry } from '../audio/audio-engine.service';
 import { SURAHS, surahById } from '../data/surahs';
+import { I18nService } from '../i18n/i18n.service';
 import { QuranService, Verse } from '../quran/quran.service';
-import { RECITER, remoteAudioUrl } from '../reciter';
+import { remoteAudioUrl } from '../reciter';
 import { DownloadsService } from '../storage/downloads.service';
 import { PersistentStore } from '../storage/persistent-store.service';
 import { CoverService } from '../../shared/cover.service';
@@ -10,7 +11,6 @@ import { OverlayService } from '../ui/overlay.service';
 
 const MUSHAF_ORDER = SURAHS.map((surah) => surah.id);
 const RECENT_COUNT = 6;
-export const OFFLINE_MESSAGE = 'هذه السورة غير محفوظة. اتصل بالإنترنت للاستماع إليها.';
 
 interface LastPlayed {
   surahId: number;
@@ -27,6 +27,7 @@ export class PlayerService {
   private readonly downloads = inject(DownloadsService);
   private readonly covers = inject(CoverService);
   private readonly overlay = inject(OverlayService);
+  private readonly i18n = inject(I18nService);
   private readonly store = inject(PersistentStore);
 
   private readonly last = this.store.persisted<LastPlayed>('last', { surahId: 1, position: 0, fromQueue: false });
@@ -69,6 +70,13 @@ export class PlayerService {
       const surahId = this.surahId();
       untracked(() => void this.loadText(surahId));
     });
+    // Les titres de l'écran verrouillé suivent la langue.
+    effect(() => {
+      this.i18n.language();
+      untracked(() => {
+        if (this.prepared()) void this.syncQueue();
+      });
+    });
     // Reprise : on note la position à chaque verset et à chaque pause, pas dix fois par seconde.
     effect(() => {
       const surahId = this.surahId();
@@ -96,7 +104,7 @@ export class PlayerService {
   async play(): Promise<void> {
     const surahId = this.surahId();
     if (!navigator.onLine && !this.downloads.isSaved(surahId)) {
-      this.overlay.notify(OFFLINE_MESSAGE);
+      this.overlay.notify(this.i18n.t().offline);
       return;
     }
     try {
@@ -110,7 +118,7 @@ export class PlayerService {
       await this.engine.play('main', position);
     } catch (error) {
       console.error(error);
-      this.overlay.notify('تعذّر تشغيل الصوت');
+      this.overlay.notify(this.i18n.t().playFailed);
     }
   }
 
@@ -202,8 +210,8 @@ export class PlayerService {
         return {
           surahId,
           url: file && 'url' in file ? file.url : remoteAudioUrl(surahId),
-          title: `سورة ${surahById(surahId).name}`,
-          artist: RECITER.name,
+          title: this.i18n.surahTitle(surahId),
+          artist: this.i18n.reciter(),
           artworkUrl: await this.covers.artworkUrl(surahId),
         };
       }),
@@ -230,7 +238,7 @@ export class PlayerService {
     void this.syncRepeat();
     if (!navigator.onLine && !this.downloads.isSaved(surahId)) {
       void this.pause();
-      this.overlay.notify(OFFLINE_MESSAGE);
+      this.overlay.notify(this.i18n.t().offline);
     }
   }
 

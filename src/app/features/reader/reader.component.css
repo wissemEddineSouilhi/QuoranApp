@@ -63,11 +63,11 @@ app-verse-list {
 }
 
 .follow {
-  right: 1rem;
+  inset-inline-start: 1rem;
 }
 
 .stop {
-  left: 1rem;
+  inset-inline-end: 1rem;
 }
 
 :host(.fullscreen) app-verse-list {

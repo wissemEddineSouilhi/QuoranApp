@@ -1,11 +1,10 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { AudioEngine } from '../audio/audio-engine.service';
 import { AudioRecorder } from '../audio/audio-recorder.service';
+import { I18nService } from '../i18n/i18n.service';
 import { RecordedPassage, RecordingsService } from '../storage/recordings.service';
 import { OverlayService } from '../ui/overlay.service';
 import { PlayerService } from './player.service';
-
-export const MICROPHONE_REFUSED = 'اسمح باستخدام الميكروفون من إعدادات الهاتف';
 
 /** Enregistrement de la voix pendant la récitation continue. */
 @Injectable({ providedIn: 'root' })
@@ -15,6 +14,7 @@ export class ShadowingService {
   private readonly recordings = inject(RecordingsService);
   private readonly player = inject(PlayerService);
   private readonly overlay = inject(OverlayService);
+  private readonly i18n = inject(I18nService);
 
   readonly recording = signal(false);
   /** Le micro démarre ou s'arrête : on ignore les autres touches. */
@@ -52,7 +52,7 @@ export class ShadowingService {
       // La session audio change quand le micro s'ouvre : on met d'abord le récitant en pause.
       await this.player.pause();
       if (!(await this.recorder.start())) {
-        this.overlay.notify(MICROPHONE_REFUSED);
+        this.overlay.notify(this.i18n.t().microphoneRefused);
         return;
       }
       this.startedAt = performance.now();
@@ -68,7 +68,7 @@ export class ShadowingService {
       console.error(error);
       this.recording.set(false);
       await this.recorder.cancel();
-      this.overlay.notify('تعذّر بدء التسجيل');
+      this.overlay.notify(this.i18n.t().recordingFailed);
     } finally {
       this.busy.set(false);
     }
@@ -88,12 +88,12 @@ export class ShadowingService {
         const duration = raw.duration || (performance.now() - this.startedAt) / 1000;
         const details = { exercise: 'shadowing' as const, surahId: first.surahId, verse: null, passages: this.passages };
         await this.recordings.save({ ...raw, duration }, details);
-        this.overlay.notify('حُفظ التسجيل في تسجيلاتي');
+        this.overlay.notify(this.i18n.t().recordingSaved);
       }
       if (resume) await this.player.play();
     } catch (error) {
       console.error(error);
-      this.overlay.notify('تعذّر حفظ التسجيل');
+      this.overlay.notify(this.i18n.t().recordingNotSaved);
     } finally {
       this.busy.set(false);
     }

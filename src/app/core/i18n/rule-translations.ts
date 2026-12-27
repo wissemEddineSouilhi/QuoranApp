@@ -1,0 +1,148 @@
+import { TajweedColor } from '../data/rules';
+
+export interface RuleTranslation {
+  title: string;
+  description: string;
+  /** Seulement si la version arabe contient des mots, et pas uniquement des lettres. */
+  letters?: string;
+}
+
+interface RuleTranslations {
+  /** Du nom arabe du chapitre à sa traduction. */
+  chapters: Record<string, string>;
+  colors: Record<TajweedColor, string>;
+  rules: Record<string, RuleTranslation>;
+}
+
+const rule = (title: string, description: string, letters?: string): RuleTranslation => ({ title, description, letters });
+
+export const RULE_TRANSLATIONS: Record<'fr' | 'en', RuleTranslations> = {
+  fr: {
+    chapters: {
+      'النون الساكنة والتنوين': 'Noun sakina et tanwin',
+      'الميم الساكنة': 'Mim sakina',
+      الغنة: 'Ghunna (nasalisation)',
+      المدود: 'Madd (allongements)',
+      القلقلة: 'Qalqala (rebond)',
+      اللام: 'La lettre lam',
+      الراء: 'La lettre ra',
+      'التقاء الحرفين': 'Rencontre de deux lettres',
+      'التفخيم والترقيق': 'Lettres emphatiques et légères',
+      الهمزة: 'La hamza',
+      'الوقف والابتداء': 'Arrêt et reprise',
+      'نطق الحروف': 'Prononciation des lettres',
+    },
+    colors: {
+      lazim: 'Madd lazim',
+      muttasil: 'Madd muttasil',
+      munfasil: 'Madd munfasil et madd ‘arid',
+      natural: 'Madd naturel',
+      ghunna: 'Ghunna, ikhfa, iqlab, idgham avec ghunna',
+      qalqala: 'Qalqala',
+      silent: 'Lettre non prononcée, idgham sans ghunna',
+    },
+    rules: {
+      izhar: rule('Izhar halqi', 'La noun sakina ou le tanwin se prononce clairement, sans nasalisation ajoutée.'),
+      idg: rule('Idgham avec ghunna', 'La noun sakina ou le tanwin fusionne avec la lettre suivante, avec nasalisation, s’ils sont dans deux mots différents.'),
+      idn: rule('Idgham sans ghunna', 'La noun sakina ou le tanwin fusionne avec la lettre suivante, sans nasalisation.'),
+      iql: rule('Iqlab', 'La noun sakina ou le tanwin se change en un mim atténué, avec nasalisation.'),
+      ikh: rule('Ikhfa haqiqi', 'La noun sakina ou le tanwin se prononce entre l’izhar et l’idgham, avec nasalisation.'),
+      ikhs: rule('Ikhfa shafawi', 'Le mim sakin est atténué devant un ba, avec nasalisation.'),
+      idgs: rule('Idgham shafawi', 'Le mim sakin fusionne avec le mim qui le suit, avec nasalisation.'),
+      izs: rule('Izhar shafawi', 'Le mim sakin se prononce clairement devant toutes les autres lettres.', 'Toutes les lettres sauf ب et م'),
+      ghu: rule('Noun et mim avec shadda', 'Son qui sort par le nez, tenu environ deux temps.'),
+      tab: rule('Madd naturel', 'La lettre d’allongement dure deux temps si elle n’est suivie ni d’une hamza ni d’un soukoun. Dans le texte, seules les petites lettres sont colorées.'),
+      bad: rule('Madd badal', 'La hamza précède la lettre d’allongement, qui dure deux temps chez Hafs.', 'ء avant ا و ي'),
+      iwa: rule('Madd ‘iwad', 'À l’arrêt, le tanwin fatha devient un alif allongé de deux temps.'),
+      sil: rule('Madd sila', 'Le ha du pronom, entre deux lettres voyellées, est allongé de deux temps. S’il est suivi d’une hamza, il suit la règle du madd munfasil.'),
+      lin: rule('Madd lin', 'Waw ou ya sakin précédé d’une fatha : à l’arrêt, il s’allonge de deux, quatre ou six temps.'),
+      mut: rule('Madd muttasil', 'La lettre d’allongement et la hamza sont dans le même mot : quatre ou cinq temps.'),
+      mun: rule('Madd munfasil', 'La lettre d’allongement termine un mot et la hamza commence le suivant : quatre ou cinq temps selon la voie de la Shatibiyya.'),
+      ari: rule('Madd ‘arid lis-soukoun', 'La lettre d’allongement est suivie d’un soukoun dû à l’arrêt : deux, quatre ou six temps.'),
+      laz: rule('Madd lazim', 'La lettre d’allongement est suivie d’un soukoun d’origine : six temps.'),
+      qas: rule('Petite qalqala', 'Lettre de qalqala avec soukoun à l’intérieur de la récitation, prononcée avec un léger rebond.'),
+      qak: rule('Grande qalqala', 'Lettre de qalqala à la fin du mot sur lequel on s’arrête : le rebond est plus net.'),
+      sha: rule('Lam solaire', 'Le lam s’écrit mais ne se prononce pas ; la lettre suivante porte une shadda.'),
+      qam: rule('Lam lunaire', 'Le lam sakin se prononce clairement.'),
+      jal: rule('Lam du nom « Allah »', 'Emphatique après une fatha ou une damma, léger après une kasra.'),
+      raf: rule('Ra emphatique', 'Le ra est emphatique avec une fatha ou une damma, ou sakin après une fatha ou une damma.'),
+      rar: rule('Ra léger', 'Le ra est léger avec une kasra, ou sakin après une kasra d’origine sans lettre emphatique après lui dans le même mot.'),
+      raj: rule('Ra : deux prononciations possibles', 'Dans quelques passages, le ra peut être emphatique ou léger.'),
+      mth: rule('Idgham mutamathilayn', 'Deux lettres identiques, la première avec soukoun : elle fusionne avec la seconde.', 'Exemple : ت ت'),
+      mtj: rule('Idgham mutajanisayn', 'Deux lettres de même point d’articulation mais de caractéristiques différentes : la première fusionne avec la seconde.', 'Exemple : د ت'),
+      mtq: rule('Idgham mutaqaribayn', 'Deux lettres proches par leur point d’articulation ou leurs caractéristiques : la première fusionne avec la seconde.', 'Exemples : ق ك، ل ر'),
+      ist: rule('Lettres emphatiques (isti‘la)', 'Ces lettres sont toujours emphatiques, à des degrés différents.'),
+      stf: rule('Lettres légères (istifal)', 'Toutes les autres lettres sont légères, sauf l’alif, le lam et le ra, qui dépendent du contexte.', 'Les autres lettres'),
+      was: rule('Hamzat al-wasl', 'Elle se prononce si l’on commence par ce mot et disparaît quand on le lie au précédent.'),
+      qat: rule('Hamzat al-qat‘', 'Elle se prononce toujours, au début comme en liaison.'),
+      waq: rule('Signes d’arrêt', 'Arrêt obligatoire (م), arrêt préférable (قلى), arrêt permis (ج), liaison préférable (صلى), ne pas s’arrêter (لا), s’arrêter à un seul des deux endroits (∴).'),
+      sak: rule('Sakt', 'Couper le son un instant sans respirer. Passages connus chez Hafs : Al Kahf 1, Yassine 52, Al Qiyama 27, Al Mutaffifin 14.'),
+      mak: rule('Points d’articulation (makharij)', 'Cinq zones générales : la cavité buccale, la gorge, la langue, les lèvres et le nez.', 'Toutes les lettres'),
+      sif: rule('Caractéristiques des lettres (sifat)', 'Par exemple : chuchotement et sonorité, force et douceur, élévation et abaissement de la langue, sifflement, souplesse.', 'Toutes les lettres'),
+    },
+  },
+  en: {
+    chapters: {
+      'النون الساكنة والتنوين': 'Noon sakinah and tanween',
+      'الميم الساكنة': 'Meem sakinah',
+      الغنة: 'Ghunnah (nasalization)',
+      المدود: 'Madd (lengthening)',
+      القلقلة: 'Qalqalah (echo)',
+      اللام: 'The letter lam',
+      الراء: 'The letter ra',
+      'التقاء الحرفين': 'When two letters meet',
+      'التفخيم والترقيق': 'Heavy and light letters',
+      الهمزة: 'Hamza',
+      'الوقف والابتداء': 'Stopping and starting',
+      'نطق الحروف': 'Pronouncing the letters',
+    },
+    colors: {
+      lazim: 'Madd lazim',
+      muttasil: 'Madd muttasil',
+      munfasil: 'Madd munfasil and madd ‘arid',
+      natural: 'Natural madd',
+      ghunna: 'Ghunnah, ikhfa, iqlab, idgham with ghunnah',
+      qalqala: 'Qalqalah',
+      silent: 'Silent letter, idgham without ghunnah',
+    },
+    rules: {
+      izhar: rule('Izhar halqi', 'Noon sakinah or tanween is pronounced clearly, with no added nasalization.'),
+      idg: rule('Idgham with ghunnah', 'Noon sakinah or tanween merges into the next letter with nasalization, when they are in two separate words.'),
+      idn: rule('Idgham without ghunnah', 'Noon sakinah or tanween merges into the next letter without nasalization.'),
+      iql: rule('Iqlab', 'Noon sakinah or tanween turns into a softened meem with nasalization.'),
+      ikh: rule('Ikhfa haqiqi', 'Noon sakinah or tanween is pronounced between izhar and idgham, with nasalization.'),
+      ikhs: rule('Ikhfa shafawi', 'Meem sakinah is softened before ba, with nasalization.'),
+      idgs: rule('Idgham shafawi', 'Meem sakinah merges into the meem that follows it, with nasalization.'),
+      izs: rule('Izhar shafawi', 'Meem sakinah is pronounced clearly before all the other letters.', 'All letters except ب and م'),
+      ghu: rule('Noon and meem with shaddah', 'A sound that comes from the nose, held for about two counts.'),
+      tab: rule('Natural madd', 'The madd letter lasts two counts when no hamza or sukoon follows it. In the text, only the small letters are colored.'),
+      bad: rule('Madd badal', 'The hamza comes before the madd letter, which lasts two counts in Hafs.', 'ء before ا و ي'),
+      iwa: rule('Madd ‘iwad', 'When stopping, tanween fathah becomes an alif held for two counts.'),
+      sil: rule('Madd silah', 'The pronoun ha between two voweled letters is held for two counts. If a hamza follows, it is treated like madd munfasil.'),
+      lin: rule('Madd leen', 'Waw or ya with sukoon after a fathah: when stopping, it is held for two, four or six counts.'),
+      mut: rule('Madd muttasil', 'The madd letter and the hamza are in the same word: four or five counts.'),
+      mun: rule('Madd munfasil', 'The madd letter ends one word and the hamza begins the next: four or five counts by the way of the Shatibiyyah.'),
+      ari: rule('Madd ‘arid lis-sukoon', 'The madd letter is followed by a sukoon caused by stopping: two, four or six counts.'),
+      laz: rule('Madd lazim', 'The madd letter is followed by an original sukoon: six counts.'),
+      qas: rule('Minor qalqalah', 'A qalqalah letter with sukoon within the recitation, pronounced with a light echo.'),
+      qak: rule('Major qalqalah', 'A qalqalah letter at the end of the word you stop on: the echo is clearer.'),
+      sha: rule('Sun lam', 'The lam is written but not pronounced, and the next letter takes a shaddah.'),
+      qam: rule('Moon lam', 'The lam with sukoon is pronounced clearly.'),
+      jal: rule('Lam in the name “Allah”', 'Heavy after a fathah or dammah, light after a kasrah.'),
+      raf: rule('Heavy ra', 'Ra is heavy with a fathah or dammah, or with sukoon after a fathah or dammah.'),
+      rar: rule('Light ra', 'Ra is light with a kasrah, or with sukoon after an original kasrah and no heavy letter after it in the same word.'),
+      raj: rule('Ra: both ways allowed', 'In a few places, ra may be pronounced heavy or light.'),
+      mth: rule('Idgham mutamathilayn', 'Two identical letters, the first with sukoon: it merges into the second.', 'Example: ت ت'),
+      mtj: rule('Idgham mutajanisayn', 'Two letters from the same articulation point with different qualities: the first merges into the second.', 'Example: د ت'),
+      mtq: rule('Idgham mutaqaribayn', 'Two letters close in articulation point or qualities: the first merges into the second.', 'Examples: ق ك، ل ر'),
+      ist: rule('Heavy letters (isti‘la)', 'These letters are always heavy, to varying degrees.'),
+      stf: rule('Light letters (istifal)', 'All the other letters are light, except alif, lam and ra, which depend on the context.', 'The other letters'),
+      was: rule('Hamzat al-wasl', 'Pronounced when you start with the word, dropped when you join it to the one before.'),
+      qat: rule('Hamzat al-qat‘', 'Always pronounced, whether starting or joining.'),
+      waq: rule('Stopping signs', 'Must stop (م), better to stop (قلى), may stop (ج), better to continue (صلى), do not stop (لا), stop at only one of the two places (∴).'),
+      sak: rule('Sakt', 'A brief pause in sound without taking a breath. Well-known places in Hafs: Al Kahf 1, Ya Sin 52, Al Qiyama 27, Al Mutaffifin 14.'),
+      mak: rule('Articulation points (makharij)', 'Five general areas: the oral cavity, the throat, the tongue, the lips and the nose.', 'All letters'),
+      sif: rule('Letter qualities (sifat)', 'For example: whispered and voiced, strong and soft, raised and lowered tongue, whistling, and ease.', 'All letters'),
+    },
+  },
+};

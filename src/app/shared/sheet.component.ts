@@ -1,7 +1,8 @@
 import { Component, computed, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { COLOR_LEGEND, ruleById } from '../core/data/rules';
+import { ruleById, TajweedRule } from '../core/data/rules';
 import { surahById, SURAHS } from '../core/data/surahs';
+import { I18nService } from '../core/i18n/i18n.service';
 import { LibraryService } from '../core/ui/library.service';
 import { PlayerService } from '../core/player/player.service';
 import { DownloadsService } from '../core/storage/downloads.service';
@@ -9,11 +10,11 @@ import { SettingsService } from '../core/storage/settings.service';
 import { OverlayService } from '../core/ui/overlay.service';
 import { CoverComponent } from './cover.component';
 import { IconComponent } from './icon.component';
-import { ArabicNumberPipe, ArabicTimePipe, ArabicVersesPipe } from './pipes';
+import { LocalNumberPipe, LocalTimePipe, SurahNamePipe } from './pipes';
 
 @Component({
   selector: 'app-sheet',
-  imports: [CoverComponent, IconComponent, ArabicNumberPipe, ArabicTimePipe, ArabicVersesPipe],
+  imports: [CoverComponent, IconComponent, LocalNumberPipe, LocalTimePipe, SurahNamePipe],
   template: `
     <dialog #dialog aria-labelledby="sheet-title" (close)="overlay.close()" (click)="closeFromBackdrop($event)">
       <div class="content">
@@ -22,47 +23,47 @@ import { ArabicNumberPipe, ArabicTimePipe, ArabicVersesPipe } from './pipes';
             @switch (sheet.kind) {
               @case ('surah') {
                 <app-cover [surahId]="sheet.surahId" />
-                <div class="grow"><h2 id="sheet-title">{{ surah(sheet.surahId).name }}</h2><p class="muted">{{ surah(sheet.surahId).verseCount | arVerses }} · {{ surah(sheet.surahId).duration | arTime }}</p></div>
+                <div class="grow"><h2 id="sheet-title">{{ sheet.surahId | surahName }}</h2><p class="muted">{{ i18n.verseCount(surah(sheet.surahId).verseCount) }} · {{ surah(sheet.surahId).duration | localTime }}</p></div>
               }
-              @case ('legend') { <h2 id="sheet-title" class="grow">ألوان التجويد</h2> }
-              @case ('add-to-queue') { <h2 id="sheet-title" class="grow">أضف سورة</h2> }
+              @case ('legend') { <h2 id="sheet-title" class="grow">{{ t().tajweedColors }}</h2> }
+              @case ('add-to-queue') { <h2 id="sheet-title" class="grow">{{ t().addSurah }}</h2> }
               @case ('confirm') { <h2 id="sheet-title" class="grow">{{ sheet.title }}</h2> }
-              @case ('rule') { <span class="dot {{ rule(sheet.ruleId)?.color ?? '' }}"></span><h2 id="sheet-title" class="grow">{{ rule(sheet.ruleId)?.title }}</h2> }
+              @case ('rule') { <span class="dot {{ rule(sheet.ruleId).color ?? '' }}"></span><h2 id="sheet-title" class="grow">{{ i18n.rule(rule(sheet.ruleId)).title }}</h2> }
             }
-            <button type="button" class="icon-button" aria-label="إغلاق" (click)="overlay.close()"><app-icon name="x" /></button>
+            <button type="button" class="icon-button" [attr.aria-label]="t().close" (click)="overlay.close()"><app-icon name="x" /></button>
           </header>
 
           @switch (sheet.kind) {
             @case ('surah') {
               @if (!player.queue().includes(sheet.surahId)) {
-                <button type="button" class="list-row" (click)="addToQueue(sheet.surahId)"><app-icon name="playlist-add" />أضف إلى قائمة الاستماع</button>
+                <button type="button" class="list-row" (click)="addToQueue(sheet.surahId)"><app-icon name="playlist-add" />{{ t().addToQueue }}</button>
               }
               @if (downloads.isSaved(sheet.surahId)) {
-                <button type="button" class="list-row" (click)="library.confirmDelete(sheet.surahId)"><app-icon name="trash" />حذف التنزيل</button>
+                <button type="button" class="list-row" (click)="library.confirmDelete(sheet.surahId)"><app-icon name="trash" />{{ t().deleteDownload }}</button>
               } @else if (downloads.active()?.surahId === sheet.surahId) {
-                <button type="button" class="list-row" (click)="cancelDownload()"><app-icon name="x" />إلغاء التنزيل</button>
+                <button type="button" class="list-row" (click)="cancelDownload()"><app-icon name="x" />{{ t().cancelDownload }}</button>
               } @else {
-                <button type="button" class="list-row" (click)="download(sheet.surahId)"><app-icon name="download" />تنزيل للاستماع دون إنترنت<span class="muted size">{{ library.size(sheet.surahId) }}</span></button>
+                <button type="button" class="list-row" (click)="download(sheet.surahId)"><app-icon name="download" />{{ t().downloadForOffline }}<span class="muted size">{{ library.size(sheet.surahId) }}</span></button>
               }
             }
             @case ('legend') {
-              @for (item of legend; track item.color) { <p class="row legend"><span class="dot {{ item.color }}"></span>{{ item.label }}</p> }
+              @for (item of i18n.colorLegend(); track item.color) { <p class="row legend"><span class="dot {{ item.color }}"></span>{{ item.label }}</p> }
             }
             @case ('add-to-queue') {
               @for (item of available(); track item.id) {
-                <button type="button" class="list-row" (click)="addToQueue(item.id)"><span class="muted number">{{ item.id | arNumber }}</span>{{ item.name }}</button>
+                <button type="button" class="list-row" (click)="addToQueue(item.id)"><span class="muted number">{{ item.id | localNumber }}</span>{{ item.id | surahName }}</button>
               }
             }
             @case ('rule') {
-              <p class="text">{{ rule(sheet.ruleId)?.description }}</p>
+              <p class="text">{{ i18n.rule(rule(sheet.ruleId)).description }}</p>
               @if (settings.mode() === 'tajweed') {
-                <button type="button" class="button primary" (click)="openRule(sheet.ruleId)">افتح شرح الحكم</button>
+                <button type="button" class="button primary" (click)="openRule(sheet.ruleId)">{{ t().openRule }}</button>
               }
             }
             @case ('confirm') {
               <p class="text">{{ sheet.message }}</p>
               <button type="button" class="button danger" (click)="overlay.close(); sheet.run()">{{ sheet.action }}</button>
-              <button type="button" class="button" (click)="overlay.close()">إلغاء</button>
+              <button type="button" class="button" (click)="overlay.close()">{{ t().cancel }}</button>
             }
           }
         }
@@ -85,6 +86,8 @@ import { ArabicNumberPipe, ArabicTimePipe, ArabicVersesPipe } from './pipes';
   `,
 })
 export class SheetComponent {
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
   protected readonly overlay = inject(OverlayService);
   protected readonly player = inject(PlayerService);
   protected readonly downloads = inject(DownloadsService);
@@ -93,9 +96,9 @@ export class SheetComponent {
   private readonly router = inject(Router);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
-  protected readonly legend = COLOR_LEGEND;
   protected readonly surah = surahById;
-  protected readonly rule = ruleById;
+  /** Une fiche ne s'ouvre que pour une règle connue. */
+  protected readonly rule = (id: string): TajweedRule => ruleById(id)!;
   protected readonly available = computed(() => SURAHS.filter((surah) => !this.player.queue().includes(surah.id)));
 
   constructor() {
@@ -117,7 +120,7 @@ export class SheetComponent {
   protected addToQueue(surahId: number): void {
     this.overlay.close();
     this.player.addToQueue(surahId);
-    this.overlay.notify('أُضيفت إلى قائمة الاستماع');
+    this.overlay.notify(this.t().addedToQueue);
   }
 
   protected download(surahId: number): void {

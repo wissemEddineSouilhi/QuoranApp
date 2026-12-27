@@ -1,7 +1,9 @@
 export interface SurahInfo {
   id: number;
   name: string;
+  /** Écriture habituelle en français. */
   latinName: string;
+  englishName: string;
   verseCount: number;
   /** Durée de la récitation de Maher al-Muaiqly, en secondes. */
   duration: number;
@@ -124,11 +126,35 @@ const ROWS: [name: string, latinName: string, verseCount: number, duration: numb
   ['الناس', 'An Nas', 6, 22.256],
 ];
 
+/** Écriture habituelle en anglais, quand elle diffère du français. */
+const ENGLISH_NAMES: Readonly<Record<number, string>> = {
+  4: 'An Nisa',
+  10: 'Yunus',
+  11: 'Hud',
+  12: 'Yusuf',
+  20: 'Ta Ha',
+  21: 'Al Anbiya',
+  24: 'An Nur',
+  29: 'Al Ankabut',
+  31: 'Luqman',
+  36: 'Ya Sin',
+  42: 'Ash Shura',
+  47: 'Muhammad',
+  52: 'At Tur',
+  55: 'Ar Rahman',
+  61: 'As Saff',
+  67: 'Al Mulk',
+  71: 'Nuh',
+  93: 'Ad Duha',
+  106: 'Quraysh',
+};
+
 /** Les 114 sourates, dans l'ordre du mushaf. */
 export const SURAHS: readonly SurahInfo[] = ROWS.map(([name, latinName, verseCount, duration], index) => ({
   id: index + 1,
   name,
   latinName,
+  englishName: ENGLISH_NAMES[index + 1] ?? latinName,
   verseCount,
   duration,
 }));

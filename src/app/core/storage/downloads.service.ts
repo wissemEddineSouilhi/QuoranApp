@@ -1,7 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { QuranService } from '../quran/quran.service';
-import { RECITER, remoteAudioUrl, surahFileName } from '../reciter';
-import { surahById } from '../data/surahs';
+import { remoteAudioUrl, surahFileName } from '../reciter';
 import { AudioFile, FileStore } from './file-store.service';
 import { PersistentStore } from './persistent-store.service';
 
@@ -28,11 +27,6 @@ export class DownloadsService {
 
   isSaved(surahId: number): boolean {
     return this.ids().includes(surahId);
-  }
-
-  /** Taille occupée par l'audio, en octets. */
-  usedBytes(): number {
-    return this.ids().reduce((total, id) => total + surahById(id).duration * RECITER.bytesPerSecond, 0);
   }
 
   /** Retire de la liste les sourates dont le fichier a disparu, et efface les restes d'un téléchargement coupé. */

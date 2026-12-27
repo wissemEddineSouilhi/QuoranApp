@@ -3,12 +3,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { SURAHS } from './core/data/surahs';
+import { I18nService } from './core/i18n/i18n.service';
+import { Messages } from './core/i18n/messages';
 import { PlayerService } from './core/player/player.service';
 import { ShadowingService } from './core/player/shadowing.service';
 import { SettingsService } from './core/storage/settings.service';
 import { DeviceService } from './core/ui/device.service';
 import { NavigationService } from './core/ui/navigation.service';
 import { OverlayService } from './core/ui/overlay.service';
+import { ThemeService } from './core/ui/theme.service';
 import { CoverService } from './shared/cover.service';
 import { IconComponent } from './shared/icon.component';
 import { IconName } from './shared/icons';
@@ -18,16 +21,16 @@ import { SheetComponent } from './shared/sheet.component';
 interface Tab {
   path: string;
   icon: IconName;
-  label: string;
+  label: keyof Pick<Messages, 'tabHome' | 'tabQueue' | 'tabRules' | 'tabRecords' | 'tabSettings'>;
   tajweedOnly?: boolean;
 }
 
 const TABS: Tab[] = [
-  { path: '/home', icon: 'book', label: 'السور' },
-  { path: '/queue', icon: 'playlist', label: 'القائمة' },
-  { path: '/rules', icon: 'school', label: 'الأحكام', tajweedOnly: true },
-  { path: '/records', icon: 'microphone', label: 'تسجيلاتي', tajweedOnly: true },
-  { path: '/settings', icon: 'settings', label: 'الإعدادات' },
+  { path: '/home', icon: 'book', label: 'tabHome' },
+  { path: '/queue', icon: 'playlist', label: 'tabQueue' },
+  { path: '/rules', icon: 'school', label: 'tabRules', tajweedOnly: true },
+  { path: '/records', icon: 'microphone', label: 'tabRecords', tajweedOnly: true },
+  { path: '/settings', icon: 'settings', label: 'tabSettings' },
 ];
 const FULL_PAGES = ['/player', '/reader', '/practice'];
 
@@ -38,9 +41,9 @@ const FULL_PAGES = ['/player', '/reader', '/practice'];
     <div class="screen"><router-outlet /></div>
     @if (!fullPage()) {
       <app-mini-player />
-      <nav aria-label="أقسام التطبيق">
+      <nav [attr.aria-label]="t().sections">
         @for (tab of tabs(); track tab.path) {
-          <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon [name]="tab.icon" />{{ tab.label }}</a>
+          <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon [name]="tab.icon" />{{ t()[tab.label] }}</a>
         }
       </nav>
     }
@@ -54,6 +57,8 @@ export class App {
   protected readonly overlay = inject(OverlayService);
   private readonly settings = inject(SettingsService);
   private readonly player = inject(PlayerService);
+  private readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
 
   protected readonly tabs = computed(() => TABS.filter((tab) => !tab.tajweedOnly || this.settings.mode() === 'tajweed'));
   private readonly router = inject(Router);
@@ -70,13 +75,18 @@ export class App {
     const device = inject(DeviceService);
     const shadowing = inject(ShadowingService);
     const covers = inject(CoverService);
+    const theme = inject(ThemeService);
     // Créé dès le départ pour retenir l'onglet d'où l'on ouvre le lecteur.
     inject(NavigationService);
 
     effect(() => {
+      document.documentElement.lang = this.i18n.language();
+      document.documentElement.dir = this.i18n.direction();
+    });
+    effect(() => {
       const reading = this.url() === '/reader' && this.player.playing();
       device.keepAwake(reading || shadowing.recording() || this.url() === '/practice');
-      device.setColoredBackground(this.url() === '/player' || this.url() === '/practice');
+      device.setDarkBackground(theme.dark() || this.url() === '/player' || this.url() === '/practice');
     });
     // Un enregistrement ne continue pas sans son bouton d'arrêt à l'écran.
     effect(() => {

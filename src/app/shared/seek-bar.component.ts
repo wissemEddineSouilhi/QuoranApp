@@ -1,12 +1,12 @@
-import { Component, computed, input, output, signal } from '@angular/core';
-import { arabicTime } from '../core/format';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { I18nService } from '../core/i18n/i18n.service';
 
 /** Barre à glisser. Le son ne se déplace qu'au relâchement ; le temps affiché suit le doigt. */
 @Component({
   selector: 'app-seek-bar',
   template: `
-    <input type="range" min="0" step="0.1" aria-label="موضع التلاوة" [max]="duration()" [value]="shown()" [style.--progress]="progress()" [attr.aria-valuetext]="time(shown())" [disabled]="disabled()" (input)="drag($event)" (change)="drop($event)" />
-    <div class="times"><span>{{ time(shown()) }}</span><span>{{ label() }}</span><span>{{ time(duration()) }}</span></div>
+    <input type="range" min="0" step="0.1" [attr.aria-label]="i18n.t().position" [max]="duration()" [value]="shown()" [style.--progress]="progress()" [attr.aria-valuetext]="i18n.time(shown())" [disabled]="disabled()" (input)="drag($event)" (change)="drop($event)" />
+    <div class="times"><span>{{ i18n.time(shown()) }}</span><span>{{ label() }}</span><span>{{ i18n.time(duration()) }}</span></div>
   `,
   styles: `
     :host { display: block; direction: ltr; }
@@ -28,6 +28,7 @@ import { arabicTime } from '../core/format';
   `,
 })
 export class SeekBarComponent {
+  protected readonly i18n = inject(I18nService);
   readonly position = input.required<number>();
   readonly duration = input.required<number>();
   readonly label = input('');
@@ -38,7 +39,6 @@ export class SeekBarComponent {
   private readonly dragged = signal<number | null>(null);
   protected readonly shown = computed(() => this.dragged() ?? this.position());
   protected readonly progress = computed(() => `${Math.min(100, (this.shown() / this.duration()) * 100)}%`);
-  protected readonly time = arabicTime;
 
   protected drag(event: Event): void {
     this.dragged.set(Number((event.target as HTMLInputElement).value));
