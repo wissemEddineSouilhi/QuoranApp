@@ -1,0 +1,52 @@
+import { Component, computed, input, output, signal } from '@angular/core';
+import { arabicTime } from '../core/format';
+
+/** Barre à glisser. Le son ne se déplace qu'au relâchement ; le temps affiché suit le doigt. */
+@Component({
+  selector: 'app-seek-bar',
+  template: `
+    <input type="range" min="0" step="0.1" aria-label="موضع التلاوة" [max]="duration()" [value]="shown()" [style.--progress]="progress()" [attr.aria-valuetext]="time(shown())" [disabled]="disabled()" (input)="drag($event)" (change)="drop($event)" />
+    <div class="times"><span>{{ time(shown()) }}</span><span>{{ label() }}</span><span>{{ time(duration()) }}</span></div>
+  `,
+  styles: `
+    :host { display: block; direction: ltr; }
+    input {
+      display: block; width: 100%; height: 2.25rem; margin: 0; background: none;
+      -webkit-appearance: none; appearance: none; touch-action: none;
+    }
+    input::-webkit-slider-runnable-track {
+      height: 0.375rem; border-radius: 1rem;
+      background: linear-gradient(to right, var(--accent) var(--progress), var(--track, #ffffff55) var(--progress));
+    }
+    input::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 1.25rem; height: 1.25rem; margin-top: -0.4375rem;
+      border-radius: 50%; background: var(--accent);
+    }
+    input:disabled { opacity: 0.6; }
+    .times { display: grid; grid-template-columns: 1fr auto 1fr; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    .times span:last-child { text-align: right; }
+  `,
+})
+export class SeekBarComponent {
+  readonly position = input.required<number>();
+  readonly duration = input.required<number>();
+  readonly label = input('');
+  readonly disabled = input(false);
+  readonly seek = output<number>();
+  readonly dragging = output<void>();
+
+  private readonly dragged = signal<number | null>(null);
+  protected readonly shown = computed(() => this.dragged() ?? this.position());
+  protected readonly progress = computed(() => `${Math.min(100, (this.shown() / this.duration()) * 100)}%`);
+  protected readonly time = arabicTime;
+
+  protected drag(event: Event): void {
+    this.dragged.set(Number((event.target as HTMLInputElement).value));
+    this.dragging.emit();
+  }
+
+  protected drop(event: Event): void {
+    this.seek.emit(Number((event.target as HTMLInputElement).value));
+    this.dragged.set(null);
+  }
+}

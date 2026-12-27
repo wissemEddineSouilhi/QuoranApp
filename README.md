@@ -1,7 +1,9 @@
-# TelephoneApp
+# تجويد
 
-Mini-app de test pour la future application de Tajwid (Angular + Capacitor, iPhone et Android).
-Elle sert à vérifier l'installation, le son et le micro **avant** de développer les vrais écrans.
+Application d'écoute du Coran et d'entraînement au tajwid (Angular + Capacitor, iPhone et Android).
+
+- **Écoute seule :** 114 sourates récitées par Maher al-Muaiqly, texte coloré et synchronisé, file, écoute hors ligne.
+- **Mode Tajwid :** en plus, exercices verset par verset et shadowing, enregistrements, 37 fiches de règles.
 
 ## Lancer sur le PC
 
@@ -11,8 +13,9 @@ npm start
 
 Puis ouvrir http://localhost:4200. Node.js 24 est installé dans le projet : rien à changer sur le PC.
 
-Pour l'ouvrir dans Safari sur l'iPhone (même Wi-Fi) : `npm run start:phone`, puis `http://ADRESSE-IP-DU-PC:4200`.
-Le micro ne marche pas de cette façon : le navigateur l'interdit hors HTTPS.
+```powershell
+npm test
+```
 
 ## Compiler pour iPhone
 
@@ -26,21 +29,24 @@ Le micro ne marche pas de cette façon : le navigateur l'interdit hors HTTPS.
 
 | Test | Résultat attendu |
 |---|---|
-| Ouvrir l'app | Le texte s'affiche, lettres bien liées, couleurs en clair et en sombre |
-| الملك > استماع, puis verrouiller l'écran | Le son continue |
-| Écran verrouillé | Pause, reprise et barre de progression fonctionnent |
-| Glisser la barre dans l'app | Le son suit, y compris après une pause |
-| سجّل مع التلاوة, avec écouteurs | On entend le récitant pendant l'enregistrement |
-| استمع إلى تسجيلك | La voix est claire |
-| الصوتان معًا | La voix est calée sur le récitant |
-| Même test sans écouteurs, puis en Bluetooth | Noter la différence |
-| Appel ou débranchement des écouteurs pendant la lecture | Noter ce qui se passe |
-
-En cas de problème, ouvrir « سجل الاختبار » en bas de la page et faire une capture d'écran.
+| Lancer une sourate courte, puis verrouiller l'écran | La sourate suivante démarre toute seule |
+| Écran verrouillé | Pochette, nom, pause, barre et sourate suivante ou précédente fonctionnent |
+| Fermer puis rouvrir l'app | Elle reprend au dernier verset écouté |
+| Télécharger une sourate, puis mode avion | La sourate et son texte s'ouvrent ; une autre affiche un message |
+| Shadowing avec écouteurs, puis comparer | La voix est calée sur le récitant |
+| آية بآية | Écouter, enregistrer, réécouter, verset suivant |
+| Ouvrir la page des règles, puis mode avion | Les exemples audio fonctionnent |
+| Appel ou débranchement des écouteurs | Le son se met en pause |
+| Réinstaller l'app par-dessus | Téléchargements et enregistrements sont conservés |
 
 ## Organisation
 
 - `src/app/core/audio/` : lecture et enregistrement, seuls fichiers liés aux modules audio
-- `src/app/core/quran/` : texte, minutages et adresse audio
-- `src/app/core/tajweed/` : lecture du balisage et couleurs
-- `src/app/app.*` : page de test, provisoire
+- `src/app/core/player/` : sourate en cours, file, exercices, extraits et comparaisons
+- `src/app/core/quran/`, `tajweed/`, `data/` : texte, minutages, couleurs, règles, liste des sourates
+- `src/app/core/storage/` : réglages, téléchargements et enregistrements
+- `src/app/features/` : un dossier par écran
+- `src/app/shared/` : pochettes, mini-lecteur, barre, texte, panneaux
+- `assets/` : images d'origine de l'icône et de l'écran de démarrage
+
+Sources : texte de Quran Foundation, audio et minutages de QUL (Tarteel). Rien n'est envoyé : les enregistrements restent sur le téléphone.

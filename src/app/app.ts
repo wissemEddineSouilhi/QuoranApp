@@ -1,195 +1,97 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { AudioPlayerService, Track } from './core/audio/audio-player.service';
-import { AudioRecorderService } from './core/audio/audio-recorder.service';
-import { DiagnosticsService } from './core/diagnostics.service';
-import { QuranService, Surah, SurahInfo, TEST_SURAHS } from './core/quran/quran.service';
+import { Component, computed, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { SURAHS } from './core/data/surahs';
+import { PlayerService } from './core/player/player.service';
+import { ShadowingService } from './core/player/shadowing.service';
+import { SettingsService } from './core/storage/settings.service';
+import { DeviceService } from './core/ui/device.service';
+import { NavigationService } from './core/ui/navigation.service';
+import { OverlayService } from './core/ui/overlay.service';
+import { CoverService } from './shared/cover.service';
+import { IconComponent } from './shared/icon.component';
+import { IconName } from './shared/icons';
+import { MiniPlayerComponent } from './shared/mini-player.component';
+import { SheetComponent } from './shared/sheet.component';
 
-const RECITER = 'ماهر المعيقلي';
-const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+interface Tab {
+  path: string;
+  icon: IconName;
+  label: string;
+  tajweedOnly?: boolean;
+}
 
-/** Page de test provisoire : elle sera remplacée par les vrais écrans. */
+const TABS: Tab[] = [
+  { path: '/home', icon: 'book', label: 'السور' },
+  { path: '/queue', icon: 'playlist', label: 'القائمة' },
+  { path: '/rules', icon: 'school', label: 'الأحكام', tajweedOnly: true },
+  { path: '/records', icon: 'microphone', label: 'تسجيلاتي', tajweedOnly: true },
+  { path: '/settings', icon: 'settings', label: 'الإعدادات' },
+];
+const FULL_PAGES = ['/player', '/reader', '/practice'];
+
 @Component({
   selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, MiniPlayerComponent, SheetComponent],
+  template: `
+    <div class="screen"><router-outlet /></div>
+    @if (!fullPage()) {
+      <app-mini-player />
+      <nav aria-label="أقسام التطبيق">
+        @for (tab of tabs(); track tab.path) {
+          <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon [name]="tab.icon" />{{ tab.label }}</a>
+        }
+      </nav>
+    }
+    <app-sheet />
+    <div class="toast" role="status" [class.high]="fullPage()" [class.visible]="overlay.message()">{{ overlay.message() }}</div>
+  `,
   styleUrl: './app.css',
-  templateUrl: './app.html',
-  host: { '(document:visibilitychange)': 'onVisibilityChange()' },
+  host: { '(document:visibilitychange)': 'handleVisibility()' },
 })
 export class App {
-  private readonly quran = inject(QuranService);
-  private readonly player = inject(AudioPlayerService);
-  private readonly recorder = inject(AudioRecorderService);
-  protected readonly diagnostics = inject(DiagnosticsService);
+  protected readonly overlay = inject(OverlayService);
+  private readonly settings = inject(SettingsService);
+  private readonly player = inject(PlayerService);
 
-  protected readonly surahs = TEST_SURAHS;
-  protected readonly surah = signal<Surah | null>(null);
-  protected readonly selectedId = signal(TEST_SURAHS[0].id);
-  protected readonly loading = signal(false);
-  protected readonly notice = signal('');
-
-  protected readonly recitation = this.player.recitation;
-  protected readonly voice = this.player.voice;
-  /** Position montrée pendant que le doigt glisse, avant de déplacer le son. */
-  protected readonly dragPosition = signal<number | null>(null);
-  protected readonly shownPosition = computed(() => this.dragPosition() ?? this.recitation().position);
-  protected readonly currentVerse = computed(() => {
-    const position = this.shownPosition();
-    const started = this.surah()?.verses.filter((verse) => position >= verse.from) ?? [];
-    return started.at(-1)?.number ?? null;
-  });
-
-  protected readonly recording = signal(false);
-  /** Bloque les boutons pendant le démarrage et l'arrêt du micro. */
-  protected readonly busy = signal(false);
-  private recordingStartedAt = 0;
-  private recordedFrom = 0;
-  /** Temps écoulé entre le début de l'enregistrement et le début du son, en secondes. */
-  private voiceLead: number | null = null;
+  protected readonly tabs = computed(() => TABS.filter((tab) => !tab.tajweedOnly || this.settings.mode() === 'tajweed'));
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: '/home' },
+  );
+  protected readonly fullPage = computed(() => FULL_PAGES.includes(this.url()));
 
   constructor() {
-    this.player.onPosition = (track, position) => this.measureLead(track, position);
-    this.player.onComplete = (track) => {
-      if (track === 'recitation' && this.recording()) void this.stopRecording();
-    };
-    void this.open(TEST_SURAHS[0]);
-  }
+    const device = inject(DeviceService);
+    const shadowing = inject(ShadowingService);
+    const covers = inject(CoverService);
+    // Créé dès le départ pour retenir l'onglet d'où l'on ouvre le lecteur.
+    inject(NavigationService);
 
-  protected async open(info: SurahInfo): Promise<void> {
-    if (this.recording() || this.busy()) return;
-    this.selectedId.set(info.id);
-    this.loading.set(true);
-    this.notice.set('');
-    this.surah.set(null);
-    await this.attempt('chargement', 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.', async () => {
-      await this.player.unload('recitation');
-      await this.player.unload('voice');
-      const surah = await this.quran.load(info);
-      if (this.selectedId() !== info.id) return;
-      await this.player.load('recitation', {
-        url: surah.audioUrl,
-        title: `سورة ${surah.name}`,
-        artist: RECITER,
-        duration: surah.verses.at(-1)!.to,
-      });
-      this.surah.set(surah);
-      this.diagnostics.log(`sourate ${info.id} chargée`);
+    effect(() => {
+      const reading = this.url() === '/reader' && this.player.playing();
+      device.keepAwake(reading || shadowing.recording() || this.url() === '/practice');
+      device.setColoredBackground(this.url() === '/player' || this.url() === '/practice');
     });
-    if (this.selectedId() === info.id) this.loading.set(false);
-  }
-
-  protected retry(): void {
-    const info = TEST_SURAHS.find((surah) => surah.id === this.selectedId());
-    if (info) void this.open(info);
-  }
-
-  protected toggle(track: Track): Promise<void> {
-    return this.attempt('lecture', 'تعذّر تشغيل الصوت.', async () => {
-      const other: Track = track === 'voice' ? 'recitation' : 'voice';
-      if (this.player[track]().playing) return this.player.pause(track);
-      await this.player.pause(other);
-      await this.player.play(track);
-    });
-  }
-
-  protected drag(event: Event): void {
-    this.dragPosition.set(Number((event.target as HTMLInputElement).value));
-  }
-
-  protected async drop(event: Event): Promise<void> {
-    const time = Number((event.target as HTMLInputElement).value);
-    await this.seek(time);
-    this.dragPosition.set(null);
-  }
-
-  protected seek(time: number): Promise<void> {
-    if (this.recording()) return Promise.resolve();
-    return this.attempt('déplacement', 'تعذّر الانتقال.', () => this.player.seek('recitation', time));
-  }
-
-  protected async startRecording(): Promise<void> {
-    if (this.busy()) return;
-    this.busy.set(true);
-    this.notice.set('');
-    await this.attempt('enregistrement', 'تعذّر بدء التسجيل.', async () => {
-      await this.player.pause('voice');
-      await this.player.pause('recitation');
-      if (!(await this.recorder.start())) {
-        this.diagnostics.log('micro : refusé');
-        this.notice.set('اسمح باستخدام الميكروفون من إعدادات الهاتف.');
-        return;
-      }
-      this.recording.set(true);
-      this.recordingStartedAt = performance.now();
-      this.recordedFrom = this.recitation().position;
-      this.voiceLead = null;
-      this.diagnostics.log('micro : enregistrement démarré');
-      try {
-        await this.player.play('recitation');
-      } catch (error) {
-        this.recording.set(false);
-        await this.recorder.stop();
-        throw error;
+    // Un enregistrement ne continue pas sans son bouton d'arrêt à l'écran.
+    effect(() => {
+      if (shadowing.recording() && !shadowing.busy() && !['/player', '/reader'].includes(this.url())) {
+        void shadowing.stop(this.player.playing());
       }
     });
-    this.busy.set(false);
-  }
-
-  protected async stopRecording(): Promise<void> {
-    if (this.busy() || !this.recording()) return;
-    this.busy.set(true);
-    await this.attempt('fin d’enregistrement', 'تعذّر حفظ التسجيل.', async () => {
-      try {
-        // Le module coupe la session audio en s'arrêtant : on met d'abord le récitant en pause.
-        await this.player.pause('recitation');
-      } finally {
-        this.recording.set(false);
-        const result = await this.recorder.stop();
-        this.diagnostics.log(`micro : ${result.duration.toFixed(1)} s, décalage ${this.voiceLead?.toFixed(3) ?? 'inconnu'} s`);
-        await this.player.load('voice', { ...result, title: 'تسجيلي', artist: `سورة ${this.surah()?.name}` });
+    effect(() => {
+      if (covers.fontReady()) {
+        covers.createArtwork(SURAHS.map((surah) => surah.id)).catch((error) => console.warn('Pochettes', error));
       }
     });
-    this.busy.set(false);
   }
 
-  /** Lit la voix et le récitant ensemble, pour juger à l'oreille si l'enregistrement reste calé. */
-  protected compare(): Promise<void> {
-    return this.attempt('comparaison', 'تعذّر تشغيل المقارنة.', async () => {
-      await this.player.pause('voice');
-      await this.player.pause('recitation');
-      await Promise.all([
-        this.player.play('voice', Math.max(0, this.voiceLead ?? 0)),
-        this.player.play('recitation', this.recordedFrom),
-      ]);
-    });
-  }
-
-  protected onVisibilityChange(): void {
-    const visible = document.visibilityState === 'visible';
-    this.diagnostics.log(visible ? 'app : au premier plan' : 'app : en arrière-plan');
-    if (visible) void this.attempt('reprise', '', () => this.player.refresh());
-  }
-
-  protected formatTime(seconds: number): string {
-    const total = Math.max(0, Math.floor(seconds));
-    return this.arabic(`${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`);
-  }
-
-  protected arabic(value: number | string): string {
-    return String(value).replace(/\d/g, (digit) => ARABIC_DIGITS[Number(digit)]);
-  }
-
-  private measureLead(track: Track, position: number): void {
-    if (track !== 'recitation' || !this.recording() || this.voiceLead !== null) return;
-    const played = position - this.recordedFrom;
-    if (played <= 0) return;
-    this.voiceLead = (performance.now() - this.recordingStartedAt) / 1000 - played;
-  }
-
-  private async attempt(context: string, notice: string, action: () => Promise<void>): Promise<void> {
-    try {
-      await action();
-    } catch (error) {
-      this.diagnostics.error(context, error);
-      if (notice) this.notice.set(notice);
-    }
+  protected handleVisibility(): void {
+    if (document.visibilityState === 'visible') void this.player.refresh();
   }
 }

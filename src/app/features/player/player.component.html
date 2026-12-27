@@ -1,0 +1,51 @@
+<main class="page">
+  <header class="row">
+    <button type="button" class="icon-button" aria-label="تصغير المشغّل" (click)="navigation.closePlayer()"><app-icon name="chevron-down" /></button>
+    <p class="grow context">
+      @if (player.queueIndex() >= 0) {
+        <span>من قائمتي</span><b>السورة {{ player.queueIndex() + 1 | arNumber }} من {{ player.queue().length | arNumber }}</b>
+      } @else {
+        <span>من ترتيب المصحف</span><b>القرآن الكريم</b>
+      }
+    </p>
+    <button type="button" class="icon-button" aria-label="خيارات" (click)="overlay.open({ kind: 'surah', surahId: player.surahId() })"><app-icon name="dots" /></button>
+  </header>
+
+  @if (settings.shadowing()) { <app-exercise-switch (changed)="navigation.openPlayer()" /> }
+
+  <app-cover class="art" [class.small]="settings.shadowing()" [surahId]="player.surahId()" />
+
+  <div class="row">
+    <div class="grow"><h1>{{ player.surah().name }}</h1><p>{{ reciter }}</p></div>
+    @if (downloading(); as active) {
+      <span class="percent">{{ active.progress | arNumber }}٪</span>
+      <button type="button" class="icon-button" aria-label="إلغاء التنزيل" (click)="downloads.cancel()"><app-icon name="x" /></button>
+    } @else if (downloads.isSaved(player.surahId())) {
+      <button type="button" class="icon-button" aria-label="حذف التنزيل" (click)="library.confirmDelete(player.surahId())"><app-icon name="circle-check" /></button>
+    } @else {
+      <button type="button" class="icon-button" aria-label="تنزيل" (click)="library.download(player.surahId())"><app-icon name="download" /></button>
+    }
+  </div>
+
+  <app-seek-bar [position]="player.position()" [duration]="player.duration()" [label]="verseLabel()" [disabled]="shadowing.recording()" (seek)="player.seek($event); verses.follow()" />
+
+  <div class="controls">
+    <button type="button" class="icon-button" [class.on]="player.repeat()" aria-label="تكرار السورة" [attr.aria-pressed]="player.repeat()" (click)="toggleRepeat()"><app-icon name="repeat" /></button>
+    <button type="button" class="icon-button" aria-label="السورة السابقة" (click)="previous()"><app-icon name="player-track-prev" /></button>
+    <app-play-button class="play" />
+    <button type="button" class="icon-button" aria-label="السورة التالية" (click)="next()"><app-icon name="player-track-next" /></button>
+    <button type="button" class="icon-button" aria-label="قائمة الاستماع" (click)="openQueue()"><app-icon name="playlist" /></button>
+  </div>
+
+  @if (settings.shadowing()) {
+    <button type="button" class="button record" [class.active]="shadowing.recording()" [attr.aria-pressed]="shadowing.recording()" [disabled]="shadowing.busy()" (click)="shadowing.toggle()">
+      <app-icon [name]="shadowing.recording() ? 'player-stop' : 'microphone'" />{{ shadowing.recording() ? 'إيقاف التسجيل' : 'سجّل صوتك مع القارئ' }}
+    </button>
+    <p class="hint">استعمل سماعات الرأس حتى لا يُسجَّل صوت القارئ</p>
+  }
+
+  <section class="lyrics">
+    <div class="row"><h2 class="grow">الآيات</h2><button type="button" class="icon-button" aria-label="عرض النص كاملًا" (click)="openText()"><app-icon name="maximize" /></button></div>
+    <app-verse-list #verses (tapped)="openText()" />
+  </section>
+</main>

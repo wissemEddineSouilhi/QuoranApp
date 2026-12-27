@@ -1,0 +1,66 @@
+<main class="page">
+  <header class="row">
+    <button type="button" class="icon-button" aria-label="تصغير" (click)="navigation.closePlayer()"><app-icon name="chevron-down" /></button>
+    <p class="grow context">
+      <span>
+        @if (player.queueIndex() >= 0) { السورة {{ player.queueIndex() + 1 | arNumber }} من {{ player.queue().length | arNumber }} } @else { من ترتيب المصحف }
+      </span>
+      <b>تدريب التلاوة</b>
+    </p>
+    <button type="button" class="icon-button" aria-label="ألوان التجويد" (click)="overlay.open({ kind: 'legend' })"><app-icon name="palette" /></button>
+  </header>
+
+  <app-exercise-switch (changed)="navigation.openPlayer()" />
+
+  <div class="row">
+    <app-cover [surahId]="player.surahId()" />
+    <div class="grow">
+      <h1>{{ player.surah().name }}</h1>
+      <p>@if (practice.verse()) { الآية {{ practice.verseNumber() | arNumber }} من {{ player.surah().verseCount | arNumber }} } @else { {{ player.surah().verseCount | arVerses }} }</p>
+    </div>
+  </div>
+
+  <div class="stages">
+    @for (name of stages; track name) { <span [class.active]="$index === stage()">{{ name }}</span> }
+  </div>
+
+  <section class="verse quran">
+    @if (practice.verse(); as verse) {
+      <app-tajweed-text [segments]="verse.segments" />
+    } @else if (player.textFailed()) {
+      <div class="state"><p>تعذّر تحميل نص السورة. تحقق من الاتصال بالإنترنت.</p><button type="button" class="button secondary" (click)="player.retryText()">إعادة المحاولة</button></div>
+    } @else {
+      <div class="state">جارٍ تحميل النص…</div>
+    }
+  </section>
+
+  @if (practice.verse()) {
+    <p class="status" role="status">{{ status() }}</p>
+
+    @switch (practice.step()) {
+      @case ('listen') { <button type="button" class="button primary" (click)="practice.listen()"><app-icon name="volume" />استمع إلى الآية</button> }
+      @case ('listening') { <button type="button" class="button primary" disabled><app-icon name="volume" />جارٍ الاستماع</button> }
+      @case ('recite') {
+        <div class="row">
+          <button type="button" class="button record" [disabled]="practice.busy()" (click)="practice.recording() ? practice.stopRecording() : practice.startRecording()">
+            <app-icon [name]="practice.recording() ? 'player-stop' : 'microphone'" />{{ practice.recording() ? 'إيقاف التسجيل' : 'سجّل تلاوتك' }}
+          </button>
+          <button type="button" class="button secondary" [disabled]="practice.recording() || practice.busy()" (click)="practice.listen()"><app-icon name="refresh" />أعد السماع</button>
+        </div>
+      }
+      @case ('review') {
+        <div class="row">
+          <button type="button" class="button secondary" (click)="samples.isActive('recording') ? samples.stop() : practice.playMine()"><app-icon [name]="samples.isActive('recording') ? 'player-stop' : 'player-play'" />تسجيلي</button>
+          <button type="button" class="button secondary" (click)="samples.isActive('verse') ? samples.stop() : practice.playReciter()"><app-icon [name]="samples.isActive('verse') ? 'player-stop' : 'volume'" />ماهر</button>
+        </div>
+        <button type="button" class="button primary" (click)="next()">{{ nextLabel() }}</button>
+        <button type="button" class="button" (click)="practice.retake()"><app-icon name="microphone" />تسجيل جديد</button>
+      }
+    }
+
+    <div class="row verses">
+      <button type="button" class="button" [disabled]="practice.verseNumber() === 1 || practice.recording()" (click)="practice.goTo(practice.verseNumber() - 1)"><app-icon name="chevron-right" />السابقة</button>
+      <button type="button" class="button" [disabled]="practice.isLastVerse() || practice.recording()" (click)="practice.goTo(practice.verseNumber() + 1)">التالية<app-icon name="chevron-left" /></button>
+    </div>
+  }
+</main>

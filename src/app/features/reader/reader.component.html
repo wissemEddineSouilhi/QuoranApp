@@ -1,0 +1,39 @@
+@if (!fullscreen()) {
+  <header>
+    <button type="button" class="icon-button" aria-label="رجوع" (click)="back()"><app-icon name="chevron-right" /></button>
+    <div class="grow"><h1>{{ player.surah().name }}</h1><p class="muted">{{ subtitle() }}</p></div>
+    <button type="button" class="icon-button" aria-label="ألوان التجويد" (click)="overlay.open({ kind: 'legend' })"><app-icon name="palette" /></button>
+    <button type="button" class="icon-button" aria-label="ملء الشاشة" (click)="toggleFullscreen()"><app-icon name="maximize" /></button>
+  </header>
+}
+
+<app-verse-list [style.font-size.px]="textSize()" [rulesEnabled]="!fullscreen()" (tapped)="tap()" />
+
+@if (!following()) {
+  <button type="button" class="pill primary follow" (click)="follow()"><app-icon name="focus-2" />الآية الحالية</button>
+}
+@if (shadowing.recording()) {
+  <button type="button" class="pill danger stop" [disabled]="shadowing.busy()" (click)="shadowing.toggle()"><app-icon name="player-stop" />إيقاف التسجيل</button>
+}
+
+@if (controls()) {
+  <section class="panel" aria-label="التحكم في التلاوة">
+    <p>{{ reciter }}</p>
+    <app-seek-bar [position]="player.position()" [duration]="player.duration()" [label]="verseLabel()" [disabled]="shadowing.recording()" (dragging)="showControls()" (seek)="seek($event)" />
+    <div class="controls">
+      @if (settings.shadowing()) {
+        <button type="button" class="icon-button" [class.danger]="shadowing.recording()" aria-label="تسجيل صوتك" [attr.aria-pressed]="shadowing.recording()" [disabled]="shadowing.busy()" (click)="shadowing.toggle()"><app-icon name="microphone" /></button>
+      } @else {
+        <span class="icon-button"></span>
+      }
+      <button type="button" class="icon-button" aria-label="الآية السابقة" (click)="goToVerse(-1)"><app-icon name="player-skip-back" /></button>
+      <app-play-button class="play" />
+      <button type="button" class="icon-button" aria-label="الآية التالية" (click)="goToVerse(1)"><app-icon name="player-skip-forward" /></button>
+      @if (fullscreen()) {
+        <button type="button" class="icon-button" aria-label="إنهاء ملء الشاشة" (click)="toggleFullscreen()"><app-icon name="minimize" /></button>
+      } @else {
+        <span class="icon-button"></span>
+      }
+    </div>
+  </section>
+}

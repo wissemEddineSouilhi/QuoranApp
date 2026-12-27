@@ -49,3 +49,6 @@ Thumbs.db
 *.p12
 *.mobileprovision
 *.ipa
+
+# Guide personnel, gardé sur ce PC
+/README-INSTALLATION-IPHONE.md
