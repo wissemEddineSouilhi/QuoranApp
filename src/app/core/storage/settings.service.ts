@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { Language } from '../format';
 import { PersistentStore } from './persistent-store.service';
 
-export type Mode = 'listen' | 'tajweed';
+export type Mode = 'listen' | 'read' | 'tajweed';
 export type Exercise = 'verse' | 'shadowing';
 /** `auto` : suit le thème du téléphone. */
 export type Theme = 'auto' | 'light' | 'dark';

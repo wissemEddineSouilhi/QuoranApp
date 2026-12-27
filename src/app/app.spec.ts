@@ -1,14 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
-import { provideFakes } from '../testing/fakes';
+import { FakeEngine, provideFakes } from '../testing/fakes';
 import { App } from './app';
 import { routes } from './app.routes';
+import { AudioEngine } from './core/audio/audio-engine.service';
+import { PlayerService } from './core/player/player.service';
+import { ReadingService } from './core/reading/reading.service';
+import { RecordingsService } from './core/storage/recordings.service';
 import { SettingsService } from './core/storage/settings.service';
 
 describe('App', () => {
   beforeEach(() => {
     // Absent de l'environnement de test.
     Element.prototype.scrollTo ??= () => {};
+    Element.prototype.scrollIntoView ??= () => {};
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding()), ...provideFakes()] });
   });
@@ -31,6 +36,37 @@ describe('App', () => {
     const page = await open('/rules');
     expect(page.querySelectorAll('nav a')).toHaveLength(5);
     expect(page.querySelectorAll('.page .list-row')).toHaveLength(37);
+  });
+
+  it('en mode Lecture, ouvre le texte sans son et suit les sourates lues', async () => {
+    TestBed.inject(SettingsService).mode.set('read');
+    const page = await open('/home');
+    expect(page.querySelectorAll('nav a')).toHaveLength(3);
+    expect(page.querySelector('app-mini-player')).toBeNull();
+
+    page.querySelector<HTMLElement>('.surah .open')!.click();
+    await vi.waitFor(() => expect(page.querySelectorAll('.verse')).toHaveLength(7));
+    expect(TestBed.inject(PlayerService).playing()).toBe(false);
+    page.querySelectorAll<HTMLElement>('.verse app-tajweed-text span')[2].click();
+    await vi.waitFor(() => expect(page.querySelectorAll('.actions button')).toHaveLength(3));
+    const [listen, record, mark] = page.querySelectorAll<HTMLElement>('.actions button');
+    const engine = TestBed.inject(AudioEngine) as unknown as FakeEngine;
+    listen.click();
+    await vi.waitFor(() => expect(engine.calls).toContain('play reference 4 5.8'));
+    record.click();
+    await vi.waitFor(() => expect(page.querySelector('.recording')).not.toBeNull());
+    record.click();
+    const recordings = TestBed.inject(RecordingsService);
+    await vi.waitFor(() => expect(recordings.all()).toHaveLength(1));
+    expect(recordings.all()[0]).toMatchObject({ exercise: 'reading', surahId: 1, verse: 3, passages: [{ from: 4, to: 5.8 }] });
+    await vi.waitFor(() => expect(page.querySelectorAll('.actions button')).toHaveLength(4));
+    mark.click();
+    const reading = TestBed.inject(ReadingService);
+    expect(reading.mark()).toEqual({ surahId: 1, verse: 3 });
+
+    page.querySelector<HTMLElement>('footer .primary')!.click();
+    await vi.waitFor(() => expect(page.querySelector('.screen h1')?.textContent).toBe('البقرة'));
+    expect(reading.isDone(1)).toBe(true);
   });
 
   it('change de langue et de sens sans redémarrer', async () => {

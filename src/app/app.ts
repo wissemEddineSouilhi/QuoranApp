@@ -7,7 +7,7 @@ import { I18nService } from './core/i18n/i18n.service';
 import { Messages } from './core/i18n/messages';
 import { PlayerService } from './core/player/player.service';
 import { ShadowingService } from './core/player/shadowing.service';
-import { SettingsService } from './core/storage/settings.service';
+import { Mode, SettingsService } from './core/storage/settings.service';
 import { DeviceService } from './core/ui/device.service';
 import { NavigationService } from './core/ui/navigation.service';
 import { OverlayService } from './core/ui/overlay.service';
@@ -22,14 +22,15 @@ interface Tab {
   path: string;
   icon: IconName;
   label: keyof Pick<Messages, 'tabHome' | 'tabQueue' | 'tabRules' | 'tabRecords' | 'tabSettings'>;
-  tajweedOnly?: boolean;
+  /** Tous les modes si absent. */
+  modes?: Mode[];
 }
 
 const TABS: Tab[] = [
   { path: '/home', icon: 'book', label: 'tabHome' },
-  { path: '/queue', icon: 'playlist', label: 'tabQueue' },
-  { path: '/rules', icon: 'school', label: 'tabRules', tajweedOnly: true },
-  { path: '/records', icon: 'microphone', label: 'tabRecords', tajweedOnly: true },
+  { path: '/queue', icon: 'playlist', label: 'tabQueue', modes: ['listen', 'tajweed'] },
+  { path: '/rules', icon: 'school', label: 'tabRules', modes: ['tajweed'] },
+  { path: '/records', icon: 'microphone', label: 'tabRecords', modes: ['read', 'tajweed'] },
   { path: '/settings', icon: 'settings', label: 'tabSettings' },
 ];
 const FULL_PAGES = ['/player', '/reader', '/practice'];
@@ -40,7 +41,7 @@ const FULL_PAGES = ['/player', '/reader', '/practice'];
   template: `
     <div class="screen"><router-outlet /></div>
     @if (!fullPage()) {
-      <app-mini-player />
+      @if (settings.mode() !== 'read') { <app-mini-player /> }
       <nav [attr.aria-label]="t().sections">
         @for (tab of tabs(); track tab.path) {
           <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon [name]="tab.icon" />{{ t()[tab.label] }}</a>
@@ -55,12 +56,12 @@ const FULL_PAGES = ['/player', '/reader', '/practice'];
 })
 export class App {
   protected readonly overlay = inject(OverlayService);
-  private readonly settings = inject(SettingsService);
+  protected readonly settings = inject(SettingsService);
   private readonly player = inject(PlayerService);
   private readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
 
-  protected readonly tabs = computed(() => TABS.filter((tab) => !tab.tajweedOnly || this.settings.mode() === 'tajweed'));
+  protected readonly tabs = computed(() => TABS.filter((tab) => !tab.modes || tab.modes.includes(this.settings.mode())));
   private readonly router = inject(Router);
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -69,7 +70,8 @@ export class App {
     ),
     { initialValue: '/home' },
   );
-  protected readonly fullPage = computed(() => FULL_PAGES.includes(this.url()));
+  private readonly readingPage = computed(() => this.url().startsWith('/read/'));
+  protected readonly fullPage = computed(() => FULL_PAGES.includes(this.url()) || this.readingPage());
 
   constructor() {
     const device = inject(DeviceService);
@@ -85,7 +87,7 @@ export class App {
     });
     effect(() => {
       const reading = this.url() === '/reader' && this.player.playing();
-      device.keepAwake(reading || shadowing.recording() || this.url() === '/practice');
+      device.keepAwake(reading || shadowing.recording() || this.url() === '/practice' || this.readingPage());
       device.setDarkBackground(theme.dark() || this.url() === '/player' || this.url() === '/practice');
     });
     // Un enregistrement ne continue pas sans son bouton d'arrêt à l'écran.

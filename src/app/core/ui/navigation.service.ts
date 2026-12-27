@@ -24,8 +24,9 @@ export class NavigationService {
     });
   }
 
-  /** En écoute seule, une touche lance la sourate. En mode Tajwid, elle ouvre l'exercice sans démarrer. */
+  /** En écoute seule, une touche lance la sourate. En mode Tajwid, elle ouvre l'exercice sans démarrer. En lecture, le texte. */
   async openSurah(surahId: number): Promise<void> {
+    if (this.settings.mode() === 'read') return this.openReading(surahId);
     const isCurrent = surahId === this.player.surahId();
     if (this.settings.mode() === 'listen') {
       if (isCurrent && this.player.playing()) await this.openPlayer();
@@ -34,6 +35,11 @@ export class NavigationService {
     }
     if (!isCurrent) await this.player.start(surahId, { play: false });
     await this.openPlayer();
+  }
+
+  /** Ouvre le texte sans son, au verset donné ou à la place retenue. */
+  async openReading(surahId: number, verse?: number): Promise<void> {
+    await this.router.navigate(['/read', surahId], { queryParams: { verse } });
   }
 
   /** Lance la file de l'utilisateur, ou l'ordre du mushaf si elle est vide. */

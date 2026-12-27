@@ -1,0 +1,53 @@
+@if (!fullscreen()) {
+  <header>
+    <button type="button" class="icon-button" [attr.aria-label]="t().back" (click)="navigation.closePlayer()"><app-icon name="chevron-right" class="directional" /></button>
+    <div class="grow"><h1>{{ surahId() | surahName }}</h1><p class="muted">{{ i18n.verseOf(reading.place(surahId()), surah().verseCount) }}</p></div>
+    <button type="button" class="icon-button" [class.danger]="voice.session()" [attr.aria-label]="voice.session() ? t().stopRecording : t().recordRecitation" [disabled]="voice.busy()" (click)="toggleRecording(null)"><app-icon [name]="voice.session() ? 'player-stop' : 'microphone'" /></button>
+    <button type="button" class="icon-button" [attr.aria-label]="t().tajweedColors" (click)="overlay.open({ kind: 'legend' })"><app-icon name="palette" /></button>
+    <button type="button" class="icon-button" [attr.aria-label]="t().fullscreen" (click)="toggleFullscreen()"><app-icon name="maximize" /></button>
+  </header>
+}
+
+<main #text tabindex="0" [attr.aria-label]="t().surahText" [style.font-size.px]="textSize()" (scroll)="trackPlace()" (click)="tap($event)">
+  @if (verses(); as verses) {
+    @if (!reading.mark() && !fullscreen()) { <p class="hint">{{ t().markHint }}</p> }
+    @if (showBasmala()) { <div class="basmala" lang="ar">{{ basmala }}</div> }
+    @for (verse of verses; track verse.number) {
+      <div class="verse" lang="ar" [class.marked]="isMarked(verse.number)" [class.selected]="selected() === verse" [attr.data-verse]="verse.number"><app-tajweed-text [segments]="verse.segments" /><button type="button" class="number" [attr.aria-label]="t().verse(i18n.number(verse.number))" [attr.aria-expanded]="selected() === verse" (click)="select(verse)">@if (isMarked(verse.number)) {<app-icon name="bookmark" />}﴿{{ arabicNumber(verse.number) }}﴾</button></div>
+    }
+    <footer>
+      @if (!reading.isDone(surahId())) {
+        <button type="button" class="button primary" (click)="finish()"><app-icon name="circle-check" />{{ t().finishSurah }}</button>
+      } @else {
+        <p class="done"><app-icon name="circle-check" />{{ t().alreadyRead }}</p>
+        @if (nextId(); as nextId) { <button type="button" class="button secondary" (click)="navigation.openReading(nextId)">{{ t().nextSurahNamed(i18n.surahName(nextId)) }}</button> }
+      }
+    </footer>
+  } @else if (failed()) {
+    <div class="state"><p>{{ t().textFailed }}</p><button type="button" class="button secondary" (click)="load(surahId())">{{ t().retry }}</button></div>
+  } @else {
+    <div class="state"><p>{{ t().loadingText }}</p></div>
+  }
+</main>
+
+@if (selected(); as verse) {
+  <section class="panel" [attr.aria-label]="t().verse(i18n.number(verse.number))">
+    <div class="row">
+      <b class="grow" role="status">{{ voice.session() ? t().statusRecording : t().verse(i18n.number(verse.number)) }}</b>
+      <button type="button" class="icon-button" [attr.aria-label]="t().close" [disabled]="voice.session() || voice.busy()" (click)="close()"><app-icon name="x" /></button>
+    </div>
+    <div class="actions">
+      <button type="button" [disabled]="voice.session()" (click)="listen(verse)"><app-icon [name]="samples.isActive('verse') ? 'player-stop' : 'volume'" />{{ samples.isActive('verse') ? t().stop : t().stageListen }}</button>
+      <button type="button" [class.recording]="voice.session()" [disabled]="voice.busy()" (click)="toggleRecording(verse)"><app-icon [name]="voice.session() ? 'player-stop' : 'microphone'" />{{ voice.session() ? t().stop : t().record }}</button>
+      @if (take(); as take) {
+        <button type="button" [disabled]="voice.session()" (click)="playMine(take)"><app-icon [name]="samples.isActive('recording') ? 'player-stop' : 'player-play'" />{{ t().myRecording }}</button>
+      }
+      <button type="button" [attr.aria-pressed]="isMarked(verse.number)" [disabled]="voice.session()" (click)="toggleMark(verse.number)"><app-icon name="bookmark" />{{ t().bookmark }}</button>
+    </div>
+  </section>
+} @else if (voice.session()) {
+  <section class="panel row">
+    <b class="grow" role="status">{{ t().statusRecording }}</b>
+    <button type="button" class="button danger" [disabled]="voice.busy()" (click)="toggleRecording(null)"><app-icon name="player-stop" />{{ t().stop }}</button>
+  </section>
+}

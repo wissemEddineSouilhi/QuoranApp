@@ -5,6 +5,7 @@ import { surahById, SURAHS } from '../core/data/surahs';
 import { I18nService } from '../core/i18n/i18n.service';
 import { LibraryService } from '../core/ui/library.service';
 import { PlayerService } from '../core/player/player.service';
+import { ReadingService } from '../core/reading/reading.service';
 import { DownloadsService } from '../core/storage/downloads.service';
 import { SettingsService } from '../core/storage/settings.service';
 import { OverlayService } from '../core/ui/overlay.service';
@@ -23,7 +24,7 @@ import { LocalNumberPipe, LocalTimePipe, SurahNamePipe } from './pipes';
             @switch (sheet.kind) {
               @case ('surah') {
                 <app-cover [surahId]="sheet.surahId" />
-                <div class="grow"><h2 id="sheet-title">{{ sheet.surahId | surahName }}</h2><p class="muted">{{ i18n.verseCount(surah(sheet.surahId).verseCount) }} · {{ surah(sheet.surahId).duration | localTime }}</p></div>
+                <div class="grow"><h2 id="sheet-title">{{ sheet.surahId | surahName }}</h2><p class="muted">{{ i18n.verseCount(surah(sheet.surahId).verseCount) }}@if (settings.mode() !== 'read') { · {{ surah(sheet.surahId).duration | localTime }} }</p></div>
               }
               @case ('legend') { <h2 id="sheet-title" class="grow">{{ t().tajweedColors }}</h2> }
               @case ('add-to-queue') { <h2 id="sheet-title" class="grow">{{ t().addSurah }}</h2> }
@@ -35,15 +36,19 @@ import { LocalNumberPipe, LocalTimePipe, SurahNamePipe } from './pipes';
 
           @switch (sheet.kind) {
             @case ('surah') {
-              @if (!player.queue().includes(sheet.surahId)) {
-                <button type="button" class="list-row" (click)="addToQueue(sheet.surahId)"><app-icon name="playlist-add" />{{ t().addToQueue }}</button>
-              }
-              @if (downloads.isSaved(sheet.surahId)) {
-                <button type="button" class="list-row" (click)="library.confirmDelete(sheet.surahId)"><app-icon name="trash" />{{ t().deleteDownload }}</button>
-              } @else if (downloads.active()?.surahId === sheet.surahId) {
-                <button type="button" class="list-row" (click)="cancelDownload()"><app-icon name="x" />{{ t().cancelDownload }}</button>
+              @if (settings.mode() === 'read') {
+                <button type="button" class="list-row" (click)="toggleRead(sheet.surahId)"><app-icon [name]="reading.isDone(sheet.surahId) ? 'circle' : 'circle-check'" />{{ reading.isDone(sheet.surahId) ? t().markAsUnread : t().markAsRead }}</button>
               } @else {
-                <button type="button" class="list-row" (click)="download(sheet.surahId)"><app-icon name="download" />{{ t().downloadForOffline }}<span class="muted size">{{ library.size(sheet.surahId) }}</span></button>
+                @if (!player.queue().includes(sheet.surahId)) {
+                  <button type="button" class="list-row" (click)="addToQueue(sheet.surahId)"><app-icon name="playlist-add" />{{ t().addToQueue }}</button>
+                }
+                @if (downloads.isSaved(sheet.surahId)) {
+                  <button type="button" class="list-row" (click)="library.confirmDelete(sheet.surahId)"><app-icon name="trash" />{{ t().deleteDownload }}</button>
+                } @else if (downloads.active()?.surahId === sheet.surahId) {
+                  <button type="button" class="list-row" (click)="cancelDownload()"><app-icon name="x" />{{ t().cancelDownload }}</button>
+                } @else {
+                  <button type="button" class="list-row" (click)="download(sheet.surahId)"><app-icon name="download" />{{ t().downloadForOffline }}<span class="muted size">{{ library.size(sheet.surahId) }}</span></button>
+                }
               }
             }
             @case ('legend') {
@@ -92,6 +97,7 @@ export class SheetComponent {
   protected readonly player = inject(PlayerService);
   protected readonly downloads = inject(DownloadsService);
   protected readonly settings = inject(SettingsService);
+  protected readonly reading = inject(ReadingService);
   protected readonly library = inject(LibraryService);
   private readonly router = inject(Router);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -115,6 +121,12 @@ export class SheetComponent {
 
   protected closeFromBackdrop(event: Event): void {
     if (event.target === this.dialog().nativeElement) this.overlay.close();
+  }
+
+  protected toggleRead(surahId: number): void {
+    this.overlay.close();
+    if (this.reading.isDone(surahId)) this.reading.unfinish(surahId);
+    else this.reading.finish(surahId);
   }
 
   protected addToQueue(surahId: number): void {

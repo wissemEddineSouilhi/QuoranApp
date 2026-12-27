@@ -3,6 +3,7 @@ import { HomeComponent } from './features/home/home.component';
 import { PlayerComponent } from './features/player/player.component';
 import { PracticeComponent } from './features/practice/practice.component';
 import { QueueComponent } from './features/queue/queue.component';
+import { ReadComponent } from './features/read/read.component';
 import { ReaderComponent } from './features/reader/reader.component';
 import { RecordsComponent } from './features/records/records.component';
 import { RuleComponent } from './features/rules/rule.component';
@@ -18,6 +19,7 @@ export const routes: Routes = [
   { path: 'settings', component: SettingsComponent },
   { path: 'player', component: PlayerComponent },
   { path: 'reader', component: ReaderComponent },
+  { path: 'read/:id', component: ReadComponent },
   { path: 'practice', component: PracticeComponent },
   { path: '**', redirectTo: 'home' },
 ];

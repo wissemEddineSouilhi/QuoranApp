@@ -3,6 +3,7 @@
 Application d'écoute du Coran et d'entraînement au tajwid (Angular + Capacitor, iPhone et Android).
 
 - **Écoute seule :** 114 sourates récitées par Maher al-Muaiqly, texte coloré et synchronisé, file, écoute hors ligne.
+- **Mode Lecture :** texte sans lecteur, place retenue, marque-page, sourates lues ; écoute d'un verset et enregistrement à la demande.
 - **Mode Tajwid :** en plus, exercices verset par verset et shadowing, enregistrements, 37 fiches de règles.
 - **Réglages :** interface en arabe (par défaut), français ou anglais ; thème automatique, clair ou sombre.
 
@@ -37,6 +38,8 @@ npm test
 | Shadowing avec écouteurs, puis comparer | La voix est calée sur le récitant |
 | آية بآية | Écouter, enregistrer, réécouter, verset suivant |
 | Ouvrir la page des règles, puis mode avion | Les exemples audio fonctionnent |
+| Mode Lecture : écouter un verset, s'enregistrer, se réécouter | Le son reprend normalement après le micro |
+| Mode Lecture : fermer puis rouvrir l'app | La place et le marque-page sont retrouvés |
 | Changer de langue pendant la lecture | Le son continue et le titre de l'écran verrouillé change |
 | Forcer le thème sombre, téléphone en clair | L'heure et la batterie restent lisibles |
 | Appel ou débranchement des écouteurs | Le son se met en pause |
@@ -48,6 +51,7 @@ npm test
 - `src/app/core/player/` : sourate en cours, file, exercices, extraits et comparaisons
 - `src/app/core/quran/`, `tajweed/`, `data/` : texte, minutages, couleurs, règles, liste des sourates
 - `src/app/core/storage/` : réglages, téléchargements et enregistrements
+- `src/app/core/reading/` : mode Lecture (place, marque-page, sourates lues, enregistrement)
 - `src/app/core/i18n/` : textes de l'interface et fiches de règles dans les trois langues
 - `src/app/features/` : un dossier par écran
 - `src/app/shared/` : pochettes, mini-lecteur, barre, texte, panneaux

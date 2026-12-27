@@ -9,6 +9,7 @@ import { IconName } from '../../shared/icons';
 
 const MODES = [
   { value: 'listen', icon: 'headphones', title: 'modeListen', description: 'modeListenHint' },
+  { value: 'read', icon: 'book', title: 'modeRead', description: 'modeReadHint' },
   { value: 'tajweed', icon: 'school', title: 'modeTajweed', description: 'modeTajweedHint' },
 ] as const satisfies { value: Mode; icon: IconName; title: string; description: string }[];
 /** Chaque langue s'affiche sous son propre nom, pour rester reconnaissable. */

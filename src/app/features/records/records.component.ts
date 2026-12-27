@@ -2,6 +2,7 @@ import { Component, computed, inject, OnDestroy } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { SamplePlayer } from '../../core/player/sample-player.service';
 import { Recording, RecordingsService } from '../../core/storage/recordings.service';
+import { SettingsService } from '../../core/storage/settings.service';
 import { NavigationService } from '../../core/ui/navigation.service';
 import { OverlayService } from '../../core/ui/overlay.service';
 import { IconComponent } from '../../shared/icon.component';
@@ -18,14 +19,14 @@ import { LocalTimePipe } from '../../shared/pipes';
         @for (recording of day.recordings; track recording.id) {
           <div class="item">
             <button type="button" class="icon-button primary" [attr.aria-label]="samples.isActive('recording', recording.id) ? t().stop : t().playRecording" (click)="play(recording)"><app-icon [name]="samples.isActive('recording', recording.id) ? 'player-stop' : 'player-play'" /></button>
-            <div class="grow title"><b>{{ title(recording) }}</b><p class="muted">{{ recording.exercise === 'verse' ? t().verseByVerse : 'Shadowing' }} · {{ recording.duration | localTime }}</p></div>
-            <button type="button" class="icon-button" [class.primary]="samples.isActive('comparison', recording.id)" [attr.aria-label]="samples.isActive('comparison', recording.id) ? t().stopComparison : t().compareWithReciter" (click)="compare(recording)"><app-icon [name]="samples.isActive('comparison', recording.id) ? 'player-stop' : 'arrows-left-right'" /></button>
+            <div class="grow title"><b>{{ title(recording) }}</b><p class="muted">{{ exercise(recording) }} · {{ recording.duration | localTime }}</p></div>
+            @if (recording.passages.length) { <button type="button" class="icon-button" [class.primary]="samples.isActive('comparison', recording.id)" [attr.aria-label]="samples.isActive('comparison', recording.id) ? t().stopComparison : t().compareWithReciter" (click)="compare(recording)"><app-icon [name]="samples.isActive('comparison', recording.id) ? 'player-stop' : 'arrows-left-right'" /></button> }
             <button type="button" class="icon-button" [attr.aria-label]="t().deleteRecording" (click)="confirmDelete(recording)"><app-icon name="trash" /></button>
           </div>
         }
       } @empty {
         <p class="muted empty">{{ t().noRecordings }}</p>
-        <button type="button" class="button primary" (click)="navigation.openPlayer()">{{ t().startPractice }}</button>
+        @if (settings.mode() === 'tajweed') { <button type="button" class="button primary" (click)="navigation.openPlayer()">{{ t().startPractice }}</button> }
       }
     </main>
   `,
@@ -41,6 +42,7 @@ export class RecordsComponent implements OnDestroy {
   protected readonly t = this.i18n.t;
   protected readonly samples = inject(SamplePlayer);
   protected readonly navigation = inject(NavigationService);
+  protected readonly settings = inject(SettingsService);
   private readonly recordings = inject(RecordingsService);
   private readonly overlay = inject(OverlayService);
 
@@ -56,6 +58,10 @@ export class RecordsComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this.samples.isActive('recording') || this.samples.isActive('comparison')) void this.samples.stop();
+  }
+
+  protected exercise({ exercise }: Recording): string {
+    return { verse: this.t().verseByVerse, shadowing: 'Shadowing', reading: this.t().reading }[exercise];
   }
 
   protected title(recording: Recording): string {

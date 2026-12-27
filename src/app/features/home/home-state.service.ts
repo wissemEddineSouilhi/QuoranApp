@@ -5,5 +5,7 @@ import { Injectable, signal } from '@angular/core';
 export class HomeState {
   readonly query = signal('');
   readonly savedOnly = signal(false);
+  /** Mode Lecture. */
+  readonly readFilter = signal<'all' | 'unread' | 'read'>('all');
   scrollTop = 0;
 }

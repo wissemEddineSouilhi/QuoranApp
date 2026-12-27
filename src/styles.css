@@ -254,3 +254,19 @@ b {
 @media (prefers-reduced-motion: reduce) {
   .spin { animation-duration: 3s; }
 }
+
+/* Avancement de la lecture */
+.bar {
+  display: block;
+  height: 0.25rem;
+  margin-top: 0.25rem;
+  border-radius: 1rem;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}

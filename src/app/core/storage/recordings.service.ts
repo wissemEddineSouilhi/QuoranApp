@@ -17,7 +17,7 @@ export interface RecordedPassage {
 export interface Recording {
   id: string;
   createdAt: number;
-  exercise: Exercise;
+  exercise: Exercise | 'reading';
   surahId: number;
   verse: number | null;
   duration: number;

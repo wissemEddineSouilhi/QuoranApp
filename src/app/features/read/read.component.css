@@ -1,0 +1,148 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  padding: calc(0.375rem + var(--safe-top)) 0.625rem 0.25rem;
+  text-align: center;
+}
+
+h1 {
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  padding: 0.5rem 1rem calc(2rem + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline-offset: -3px;
+  font-family: 'Amiri Quran', serif;
+  line-height: 2.25;
+  text-align: center;
+}
+
+:host(.fullscreen) main {
+  padding-top: calc(1rem + var(--safe-top));
+}
+
+.basmala,
+.verse {
+  direction: rtl;
+}
+
+.basmala,
+.number {
+  color: var(--muted);
+}
+
+.verse {
+  padding: 0 0.375rem;
+  border-radius: 0.75rem;
+}
+
+.marked {
+  background: var(--highlight);
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  font: 0.7em/1.4 'Amiri Quran', serif;
+}
+
+.marked .number {
+  color: var(--ink);
+}
+
+.number app-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: var(--accent);
+}
+
+.hint,
+footer,
+.state {
+  font: 1rem/1.6 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+footer,
+.state {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem 0.25rem;
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--ghunna);
+  font-weight: 600;
+}
+
+.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.panel {
+  flex: none;
+  margin: 0.375rem 0.625rem calc(0.5rem + var(--safe-bottom));
+  padding: 0.5rem 0.75rem;
+  border-radius: 1.375rem;
+  background: var(--panel);
+  color: #eaf1ea;
+}
+
+.panel b {
+  padding-inline-start: 0.375rem;
+}
+
+.panel .button {
+  width: auto;
+}
+
+.actions {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.actions button {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  align-content: center;
+  gap: 0.125rem;
+  min-height: 3.75rem;
+  border-radius: 0.875rem;
+  background: #ffffff14;
+  font-size: 0.8125rem;
+}
+
+.actions [aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.actions .recording {
+  background: var(--record);
+  color: var(--on-record);
+  font-weight: 600;
+}

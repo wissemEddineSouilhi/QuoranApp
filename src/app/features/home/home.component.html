@@ -7,7 +7,9 @@
   </label>
 
   @if (!searching()) {
-    @if (recent().length) {
+    @if (readMode()) {
+      <app-reading-card />
+    } @else if (recent().length) {
       <h2>{{ t().recentlyPlayed }}</h2>
       <div class="recent">
         @for (surah of recent(); track surah.id) {
@@ -18,15 +20,21 @@
     <h2>{{ t().shortSurahs }}</h2>
     <div class="shelf">
       @for (surah of shortSurahs; track surah.id) {
-        <button type="button" [attr.aria-label]="surah.id | surahName" (click)="navigation.openSurah(surah.id)"><app-cover [surahId]="surah.id" /><span class="muted">{{ surah.duration | localTime }}</span></button>
+        <button type="button" [attr.aria-label]="surah.id | surahName" (click)="navigation.openSurah(surah.id)"><app-cover [surahId]="surah.id" /><span class="muted">{{ readMode() ? i18n.verseCount(surah.verseCount) : (surah.duration | localTime) }}</span></button>
       }
     </div>
     <h2>{{ t().allSurahs }}</h2>
   }
 
   <div class="segments" role="group" [attr.aria-label]="t().filterSurahs">
-    <button type="button" [attr.aria-pressed]="!state.savedOnly()" (click)="state.savedOnly.set(false)">{{ t().all }}</button>
-    <button type="button" [attr.aria-pressed]="state.savedOnly()" (click)="state.savedOnly.set(true)">{{ t().saved }}</button>
+    @if (readMode()) {
+      <button type="button" [attr.aria-pressed]="state.readFilter() === 'all'" (click)="state.readFilter.set('all')">{{ t().all }}</button>
+      <button type="button" [attr.aria-pressed]="state.readFilter() === 'unread'" (click)="state.readFilter.set('unread')">{{ t().unread }}</button>
+      <button type="button" [attr.aria-pressed]="state.readFilter() === 'read'" (click)="state.readFilter.set('read')">{{ t().read }}</button>
+    } @else {
+      <button type="button" [attr.aria-pressed]="!state.savedOnly()" (click)="state.savedOnly.set(false)">{{ t().all }}</button>
+      <button type="button" [attr.aria-pressed]="state.savedOnly()" (click)="state.savedOnly.set(true)">{{ t().saved }}</button>
+    }
   </div>
 
   @for (surah of surahs(); track surah.id) {
@@ -34,17 +42,23 @@
       <button type="button" class="open" (click)="navigation.openSurah(surah.id)">
         <app-cover [surahId]="surah.id" />
         <span class="grow">
-          <span class="name" [class.current]="surah.id === player.surahId()">{{ surah.id | surahName }}</span>
+          <span class="name" [class.current]="surah.id === currentId()">{{ surah.id | surahName }}</span>
           <span class="muted detail">
-            @if (downloads.isSaved(surah.id)) { <app-icon name="circle-check" class="ghunna" /> }
-            @if (downloads.active(); as active) { @if (active.surahId === surah.id) { <span>{{ t().downloading(i18n.percent(active.progress)) }} ·</span> } }
-            <bdi>{{ i18n.secondarySurahName(surah.id) }}</bdi> · {{ surah.duration | localTime }}
+            @if (readMode()) {
+              @if (reading.isDone(surah.id)) { <app-icon name="circle-check" class="ghunna" /> }
+              <bdi>{{ i18n.secondarySurahName(surah.id) }}</bdi> · {{ reading.startedVerse(surah.id) ? i18n.verseOf(reading.startedVerse(surah.id), surah.verseCount) : i18n.verseCount(surah.verseCount) }}
+            } @else {
+              @if (downloads.isSaved(surah.id)) { <app-icon name="circle-check" class="ghunna" /> }
+              @if (downloads.active(); as active) { @if (active.surahId === surah.id) { <span>{{ t().downloading(i18n.percent(active.progress)) }} ·</span> } }
+              <bdi>{{ i18n.secondarySurahName(surah.id) }}</bdi> · {{ surah.duration | localTime }}
+            }
           </span>
+          @if (readMode() && reading.startedVerse(surah.id); as verse) { <span class="bar"><span [style.width.%]="(verse / surah.verseCount) * 100"></span></span> }
         </span>
       </button>
       <button type="button" class="icon-button" [attr.aria-label]="t().optionsFor(i18n.surahName(surah.id))" (click)="overlay.open({ kind: 'surah', surahId: surah.id })"><app-icon name="dots" /></button>
     </div>
   } @empty {
-    <p class="muted empty">{{ state.savedOnly() && !searching() ? t().nothingSaved : t().noMatch }}</p>
+    <p class="muted empty">{{ emptyMessage() }}</p>
   }
 </main>
