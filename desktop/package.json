@@ -1,0 +1,35 @@
+{
+  "name": "tajwid-desktop",
+  "productName": "Tajwid",
+  "version": "1.0.0",
+  "description": "تجويد pour Windows",
+  "author": "Tajwid",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.tajwid.desktop",
+    "directories": { "output": "release" },
+    "files": [
+      "main.js",
+      "preload.js",
+      { "from": "../dist/telephone-app/browser", "to": "app" }
+    ],
+    "electronLanguages": ["ar", "fr", "en-US"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "../assets/icon-only.png"
+    },
+    "nsis": {
+      "artifactName": "Tajwid-Installation.${ext}",
+      "shortcutName": "تجويد"
+    }
+  }
+}

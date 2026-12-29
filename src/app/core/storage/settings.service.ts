@@ -21,6 +21,10 @@ export class SettingsService {
   /** En shadowing : démarrer l'enregistrement en même temps que la file. */
   readonly recordWithQueue = this.store.persisted<boolean>('recordWithQueue', false);
 
+  /** Sur ordinateur : volume de 0 à 1, et panneau « en cours » ouvert. */
+  readonly volume = this.store.persisted<number>('volume', 1);
+  readonly nowPlaying = this.store.persisted<boolean>('nowPlaying', true);
+
   readonly verseByVerse = computed(() => this.mode() === 'tajweed' && this.exercise() === 'verse');
   readonly shadowing = computed(() => this.mode() === 'tajweed' && this.exercise() === 'shadowing');
 }

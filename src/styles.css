@@ -13,6 +13,8 @@
   --ink: #14261e;
   --muted: #4c5f54;
   --line: #d0dbd0;
+  --shell: #d5dfd4;
+  --hover: #14261e14;
   --accent: #f2b632;
   --on-accent: #14261e;
   --highlight: #fbe3a6;
@@ -37,6 +39,8 @@
   --ink: #eaf1ea;
   --muted: #a6b8ac;
   --line: #2a3d33;
+  --shell: #060c09;
+  --hover: #ffffff14;
   --highlight: #4a3f17;
   --record: #e0526a;
   --on-record: #2a060d;
@@ -269,4 +273,31 @@ b {
   display: block;
   height: 100%;
   background: var(--accent);
+}
+
+/* Ordinateur */
+[data-layout='desktop'] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+[data-layout='desktop'] .page {
+  padding: 1.5rem 1.75rem;
+}
+
+/* Pages à lire ou à régler : une colonne centrée, plus lisible. */
+[data-layout='desktop'] :is(app-settings, app-queue, app-records, app-rules, app-rule, app-practice, app-player) .page {
+  padding-inline: max(1.75rem, calc((100% - 44rem) / 2));
+}
+
+[data-layout='desktop'] :is(.list-row, .button.secondary):hover {
+  background: var(--hover);
+}
+
+/* Le plein écran recouvre aussi la bibliothèque et la barre de lecture. */
+[data-layout='desktop'] :is(app-reader, app-read).fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--ground);
 }

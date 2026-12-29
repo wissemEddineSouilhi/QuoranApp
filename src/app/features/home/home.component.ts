@@ -6,6 +6,7 @@ import { searchSurahs } from '../../core/quran/surah-search';
 import { ReadingService } from '../../core/reading/reading.service';
 import { DownloadsService } from '../../core/storage/downloads.service';
 import { SettingsService } from '../../core/storage/settings.service';
+import { LayoutService } from '../../core/ui/layout.service';
 import { NavigationService } from '../../core/ui/navigation.service';
 import { OverlayService } from '../../core/ui/overlay.service';
 import { CoverComponent } from '../../shared/cover.component';
@@ -26,6 +27,7 @@ export class HomeComponent implements OnDestroy {
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
   protected readonly state = inject(HomeState);
+  protected readonly layout = inject(LayoutService);
   private readonly settings = inject(SettingsService);
   protected readonly player = inject(PlayerService);
   protected readonly downloads = inject(DownloadsService);

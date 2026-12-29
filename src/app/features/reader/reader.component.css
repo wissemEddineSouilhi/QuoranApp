@@ -82,3 +82,12 @@ app-verse-list {
 :host(.fullscreen) .pill {
   top: calc(0.75rem + var(--safe-top));
 }
+
+:host-context([data-layout='desktop']) app-verse-list {
+  padding-inline: max(1.5rem, calc((100% - 56rem) / 2));
+}
+
+:host-context([data-layout='desktop']) .panel {
+  width: min(44rem, 90%);
+  margin: 0 auto 1.5rem;
+}

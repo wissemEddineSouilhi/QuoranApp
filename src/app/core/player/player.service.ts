@@ -219,6 +219,7 @@ export class PlayerService {
           url: file && 'url' in file ? file.url : remoteAudioUrl(surahId),
           title: this.i18n.surahTitle(surahId),
           artist: this.i18n.reciter(),
+          blob: file && 'blob' in file ? file.blob : undefined,
           artworkUrl: await this.covers.artworkUrl(surahId),
         };
       }),

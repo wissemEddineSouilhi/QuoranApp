@@ -7,7 +7,9 @@
     "start:phone": "ng serve --host 0.0.0.0",
     "build": "ng build",
     "test": "ng test --watch=false",
-    "sync": "ng build && cap sync"
+    "sync": "ng build && cap sync",
+    "desktop": "ng build && npm --prefix desktop start",
+    "desktop:dist": "ng build && npm --prefix desktop run dist"
   },
   "private": true,
   "packageManager": "npm@10.9.2",

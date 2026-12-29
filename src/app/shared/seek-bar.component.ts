@@ -25,6 +25,15 @@ import { I18nService } from '../core/i18n/i18n.service';
     input:disabled { opacity: 0.6; }
     .times { display: grid; grid-template-columns: 1fr auto 1fr; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
     .times span:last-child { text-align: right; }
+    /* Barre de lecture sur ordinateur : tout sur une ligne. */
+    :host(.compact) { display: grid; grid-template-columns: 3rem 1fr 3rem; align-items: center; gap: 0.625rem; }
+    :host(.compact) .times { display: contents; }
+    :host(.compact) .times span { color: var(--muted); font-size: 0.8125rem; }
+    :host(.compact) .times span:first-child { order: -1; text-align: right; }
+    :host(.compact) .times span:nth-child(2) { display: none; }
+    :host(.compact) .times span:last-child { text-align: left; }
+    :host(.compact) input { height: 1.25rem; }
+    :host(.compact) input::-webkit-slider-thumb { width: 0.875rem; height: 0.875rem; margin-top: -0.25rem; }
   `,
 })
 export class SeekBarComponent {

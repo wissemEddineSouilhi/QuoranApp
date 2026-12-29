@@ -3,6 +3,8 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { PlayerService } from '../../core/player/player.service';
 import { ShadowingService } from '../../core/player/shadowing.service';
 import { SettingsService } from '../../core/storage/settings.service';
+import { LayoutService } from '../../core/ui/layout.service';
+import { NavigationService } from '../../core/ui/navigation.service';
 import { OverlayService } from '../../core/ui/overlay.service';
 import { Router } from '@angular/router';
 import { IconComponent } from '../../shared/icon.component';
@@ -20,7 +22,7 @@ const FULLSCREEN_EXTRA_SIZE = 5;
   imports: [IconComponent, SurahNamePipe, PlayButtonComponent, SeekBarComponent, VerseListComponent],
   templateUrl: './reader.component.html',
   styleUrl: './reader.component.css',
-  host: { '[class.fullscreen]': 'fullscreen()', '(document:keydown.escape)': 'fullscreen.set(false)' },
+  host: { '[class.fullscreen]': 'fullscreen()', '(document:keydown.escape)': 'fullscreen() && toggleFullscreen()', '(document:fullscreenchange)': 'followScreen()' },
 })
 export class ReaderComponent implements OnDestroy {
   protected readonly i18n = inject(I18nService);
@@ -29,6 +31,8 @@ export class ReaderComponent implements OnDestroy {
   protected readonly shadowing = inject(ShadowingService);
   protected readonly settings = inject(SettingsService);
   protected readonly overlay = inject(OverlayService);
+  protected readonly layout = inject(LayoutService);
+  private readonly navigation = inject(NavigationService);
   private readonly router = inject(Router);
   private readonly verses = viewChild.required(VerseListComponent);
 
@@ -58,14 +62,21 @@ export class ReaderComponent implements OnDestroy {
   ngOnDestroy(): void {
     clearTimeout(this.hideTimer);
     clearTimeout(this.tapTimer);
+    if (this.fullscreen()) this.layout.setFullscreen(false);
+  }
+
+  /** Échap ferme le plein écran de l'ordinateur sans passer par l'app. */
+  protected followScreen(): void {
+    if (!document.fullscreenElement) this.fullscreen.set(false);
   }
 
   protected back(): void {
-    void this.router.navigateByUrl('/player');
+    void (this.layout.desktop() ? this.navigation.closePlayer() : this.router.navigateByUrl('/player'));
   }
 
   protected toggleFullscreen(): void {
     this.fullscreen.update((fullscreen) => !fullscreen);
+    this.layout.setFullscreen(this.fullscreen());
     this.verses().follow();
   }
 

@@ -4,7 +4,8 @@ import { surahById } from '../data/surahs';
 import { formatDay, formatNumber, formatSize, formatTime } from '../format';
 import { RECITER } from '../reciter';
 import { SettingsService } from '../storage/settings.service';
-import { MESSAGES } from './messages';
+import { LayoutService } from '../ui/layout.service';
+import { DESKTOP_MESSAGES, MESSAGES } from './messages';
 import { RULE_TRANSLATIONS } from './rule-translations';
 
 const PERCENT = { ar: '٪', fr: '\u00a0%', en: '%' };
@@ -13,7 +14,11 @@ const PERCENT = { ar: '٪', fr: '\u00a0%', en: '%' };
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   readonly language = inject(SettingsService).language;
-  readonly t = computed(() => MESSAGES[this.language()]);
+  private readonly layout = inject(LayoutService);
+  readonly t = computed(() => {
+    const messages = MESSAGES[this.language()];
+    return this.layout.desktop() ? { ...messages, ...DESKTOP_MESSAGES[this.language()] } : messages;
+  });
   readonly direction = computed(() => (this.language() === 'ar' ? 'rtl' : 'ltr'));
   readonly reciter = computed(() => (this.language() === 'ar' ? RECITER.name : RECITER.latinName));
   readonly colorLegend = computed(() => {

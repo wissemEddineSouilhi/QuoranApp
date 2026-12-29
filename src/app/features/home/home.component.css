@@ -120,3 +120,69 @@ h2 {
   padding: 2rem 0;
   text-align: center;
 }
+
+/* Ordinateur : grille de pochettes. */
+:host-context([data-layout='desktop']) .recent {
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+:host-context([data-layout='desktop']) .recent button:hover {
+  background: var(--hover);
+}
+
+:host-context([data-layout='desktop']) :is(.shelf, .surahs) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.25rem;
+  margin-inline: -0.75rem;
+  padding: 0;
+}
+
+:host-context([data-layout='desktop']) .shelf button,
+:host-context([data-layout='desktop']) .surah {
+  position: relative;
+  padding: 0.75rem;
+  border-radius: 0.625rem;
+}
+
+:host-context([data-layout='desktop']) .shelf button:hover,
+:host-context([data-layout='desktop']) .surah:hover {
+  background: var(--hover);
+}
+
+:host-context([data-layout='desktop']) .surah .open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+:host-context([data-layout='desktop']) .surah app-cover {
+  width: 100%;
+}
+
+:host-context([data-layout='desktop']) .surah .icon-button {
+  position: absolute;
+  top: 1.125rem;
+  inset-inline-end: 1.125rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: #0009;
+  color: #fff;
+  opacity: 0;
+}
+
+:host-context([data-layout='desktop']) .surah:is(:hover, :focus-within) .icon-button {
+  opacity: 1;
+}
+
+:host-context([data-layout='desktop']) .detail {
+  flex-wrap: wrap;
+}
+
+:host-context([data-layout='desktop']) .segments {
+  width: 20rem;
+}
+
+:host-context([data-layout='desktop']) .empty {
+  grid-column: 1 / -1;
+}

@@ -146,3 +146,12 @@ footer,
   color: var(--on-record);
   font-weight: 600;
 }
+
+:host-context([data-layout='desktop']) main {
+  padding-inline: max(1.5rem, calc((100% - 56rem) / 2));
+}
+
+:host-context([data-layout='desktop']) .panel {
+  width: min(40rem, calc(100% - 2rem));
+  margin-inline: auto;
+}

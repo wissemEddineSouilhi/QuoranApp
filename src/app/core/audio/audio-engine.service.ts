@@ -14,6 +14,8 @@ export interface QueueEntry {
   title: string;
   artist: string;
   artworkUrl?: string;
+  /** Sourate téléchargée, dans le navigateur ou sur ordinateur. */
+  blob?: Blob;
 }
 
 export interface ChannelState {
@@ -46,6 +48,8 @@ export class AudioEngine {
   private readonly stopTimers: Partial<Record<Channel, ReturnType<typeof setTimeout>>> = {};
   private readonly lastProgress: Partial<Record<Channel, number>> = {};
   private mainAsset: string | null = null;
+  /** Volume choisi sur ordinateur. Sur le téléphone, ce sont les touches du téléphone. */
+  private masterVolume = 1;
   private operations: Promise<unknown> = Promise.resolve();
 
   readonly main = this.states.main.asReadonly();
@@ -76,7 +80,7 @@ export class AudioEngine {
         await NativeAudio.preload({ assetId: asset, blob, isUrl: true });
       }
       this.loaded.add(asset);
-      await NativeAudio.setQueue({ items: entries.map(toQueueItem), startIndex: index, autoPlay: false });
+      await NativeAudio.setQueue({ items: this.items(entries), startIndex: index, autoPlay: false });
     });
   }
 
@@ -84,7 +88,7 @@ export class AudioEngine {
   updateQueue(entries: QueueEntry[], index: number): Promise<void> {
     return this.enqueue(async () => {
       if (!this.mainAsset || assetOf(entries[index]?.surahId) !== this.mainAsset) return;
-      await NativeAudio.setQueue({ items: entries.map(toQueueItem), startIndex: index, autoPlay: false });
+      await NativeAudio.setQueue({ items: this.items(entries), startIndex: index, autoPlay: false });
     });
   }
 
@@ -95,7 +99,16 @@ export class AudioEngine {
   /** Volume de la sourate, de 0 à 1. */
   setVolume(volume: number): Promise<void> {
     return this.enqueue(async () => {
-      if (this.mainAsset) await NativeAudio.setVolume({ assetId: this.mainAsset, volume });
+      if (this.mainAsset) await NativeAudio.setVolume({ assetId: this.mainAsset, volume: volume * this.masterVolume });
+    });
+  }
+
+  /** Volume général, de 0 à 1 : la sourate, les extraits et les enregistrements. */
+  setMasterVolume(volume: number): Promise<void> {
+    return this.enqueue(async () => {
+      if (volume === this.masterVolume) return;
+      this.masterVolume = volume;
+      for (const assetId of this.loaded) await NativeAudio.setVolume({ assetId, volume }).catch(() => undefined);
     });
   }
 
@@ -125,7 +138,7 @@ export class AudioEngine {
       this.lastProgress[channel] = Date.now();
       this.states[channel].set({ playing: true, waiting: true, position: from });
       try {
-        await NativeAudio.play({ assetId, time: from });
+        await NativeAudio.play({ assetId, time: from, ...this.volumeOption() });
       } catch (error) {
         this.states[channel].set({ ...IDLE, position: from });
         throw error;
@@ -270,8 +283,19 @@ export class AudioEngine {
     this.states.main.set({ playing: true, waiting: true, position: 0 });
     void this.enqueue(async () => {
       if (previous !== this.mainAsset) await this.unload(previous);
+      // La file du module a pu être préparée avec un ancien volume.
+      if (!Capacitor.isNativePlatform()) await NativeAudio.setVolume({ assetId, volume: this.masterVolume });
     });
     this.surahChanged.next(Number(assetId.slice(SURAH_ASSET.length)));
+  }
+
+  /** Le module du navigateur recrée le son à chaque lecture : il faut redonner le volume. */
+  private volumeOption(): { volume?: number } {
+    return Capacitor.isNativePlatform() ? {} : { volume: this.masterVolume };
+  }
+
+  private items(entries: QueueEntry[]): QueueItem[] {
+    return entries.map((entry) => ({ ...toQueueItem(entry), ...this.volumeOption() }));
   }
 
   private channelOf(assetId: string): Channel | null {
@@ -289,6 +313,7 @@ export class AudioEngine {
   }
 }
 
-function toQueueItem({ surahId, url, title, artist, artworkUrl }: QueueEntry): QueueItem {
-  return { assetId: assetOf(surahId), assetPath: url, isUrl: true, notificationMetadata: { title, artist, artworkUrl } };
+/** `blob` manque dans le type du module, mais sa version navigateur le lit. */
+function toQueueItem({ surahId, url, title, artist, artworkUrl, blob }: QueueEntry): QueueItem & { blob?: Blob } {
+  return { ...(blob && { blob }), assetId: assetOf(surahId), assetPath: url, isUrl: true, notificationMetadata: { title, artist, artworkUrl } };
 }

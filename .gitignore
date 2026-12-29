@@ -52,3 +52,7 @@ Thumbs.db
 
 # Guide personnel, gardé sur ce PC
 /README-INSTALLATION-IPHONE.md
+
+# App Windows
+/desktop/node_modules
+/desktop/release

@@ -16,7 +16,7 @@
   <button type="button" class="pill danger stop" [disabled]="shadowing.busy()" (click)="shadowing.toggle()"><app-icon name="player-stop" />{{ t().stopRecording }}</button>
 }
 
-@if (controls()) {
+@if (controls() && (fullscreen() || !layout.desktop())) {
   <section class="panel" [attr.aria-label]="t().controls">
     <p>{{ i18n.reciter() }}</p>
     <app-seek-bar [position]="player.position()" [duration]="player.duration()" [label]="verseLabel()" [disabled]="shadowing.recording()" (dragging)="showControls()" (seek)="seek($event)" />

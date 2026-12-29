@@ -6,6 +6,7 @@ import { surahById } from '../app/core/data/surahs';
 import { QuranService, Verse } from '../app/core/quran/quran.service';
 import { DownloadsService } from '../app/core/storage/downloads.service';
 import { FileStore } from '../app/core/storage/file-store.service';
+import { LayoutService } from '../app/core/ui/layout.service';
 import { CoverService } from '../app/shared/cover.service';
 
 const IDLE: ChannelState = { playing: false, waiting: false, position: 0 };
@@ -41,6 +42,8 @@ export class FakeEngine {
   async setVolume(volume: number): Promise<void> {
     this.volume = volume;
   }
+
+  async setMasterVolume(): Promise<void> {}
 
   async load(channel: 'reference' | 'voice'): Promise<void> {
     this.calls.push(`load ${channel}`);
@@ -147,8 +150,10 @@ export class FakeDownloads {
   audio = async () => ({ blob: new Blob() });
 }
 
-export function provideFakes(): Provider[] {
+/** `desktop` : disposition large. L'environnement de test a la largeur d'un ordinateur. */
+export function provideFakes(desktop = false): Provider[] {
   return [
+    { provide: LayoutService, useValue: { desktop: signal(desktop), setFullscreen: () => {} } },
     { provide: AudioEngine, useClass: FakeEngine },
     { provide: AudioRecorder, useClass: FakeRecorder },
     { provide: FileStore, useClass: FakeFiles },

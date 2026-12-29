@@ -1,10 +1,12 @@
 <main #page class="page">
   <h1>{{ t().tabHome }}</h1>
 
-  <label class="search">
-    <app-icon name="search" />
-    <input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" [placeholder]="t().searchHint" [attr.aria-label]="t().searchLabel" [value]="state.query()" (input)="search($event)" (keyup.enter)="dismissKeyboard($event)" />
-  </label>
+  @if (!layout.desktop()) {
+    <label class="search">
+      <app-icon name="search" />
+      <input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" [placeholder]="t().searchHint" [attr.aria-label]="t().searchLabel" [value]="state.query()" (input)="search($event)" (keyup.enter)="dismissKeyboard($event)" />
+    </label>
+  }
 
   @if (!searching()) {
     @if (readMode()) {
@@ -37,6 +39,7 @@
     }
   </div>
 
+  <div class="surahs">
   @for (surah of surahs(); track surah.id) {
     <div class="surah">
       <button type="button" class="open" (click)="navigation.openSurah(surah.id)">
@@ -66,4 +69,5 @@
   } @empty {
     <p class="muted empty">{{ emptyMessage() }}</p>
   }
+  </div>
 </main>

@@ -81,6 +81,7 @@ import { SleepTimerComponent } from './sleep-timer.component';
       width: 100%; max-width: 34rem; max-height: 80%; margin: auto auto 0; padding: 0; border: 0;
       border-radius: 1.5rem 1.5rem 0 0; background: var(--ground); color: var(--ink); overflow-y: auto; overscroll-behavior: contain;
     }
+    :host-context([data-layout='desktop']) dialog { max-width: 28rem; margin: auto; border-radius: 1rem; }
     dialog::backdrop { background: #0009; }
     .content { padding: 1.25rem 1.125rem calc(1.25rem + var(--safe-bottom)); }
     header { margin-bottom: 0.625rem; }

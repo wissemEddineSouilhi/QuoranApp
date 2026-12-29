@@ -217,6 +217,12 @@ const ar = {
   khatmaDone: 'أتممت قراءة القرآن',
   khatmaCount: (count: string) => `عدد الختمات السابقة: ${count}`,
   newKhatma: 'ابدأ ختمة جديدة',
+
+  // Ordinateur
+  nowPlaying: 'التلاوة الحالية',
+  upNext: 'التالي',
+  volume: 'مستوى الصوت',
+  mute: 'كتم الصوت',
 };
 
 export type Messages = typeof ar;
@@ -421,6 +427,11 @@ const fr: Messages = {
   khatmaDone: 'Lecture du Coran terminée',
   khatmaCount: (count) => `Lectures complètes déjà terminées : ${count}`,
   newKhatma: 'Recommencer depuis le début',
+
+  nowPlaying: 'Lecture en cours',
+  upNext: 'À suivre',
+  volume: 'Volume',
+  mute: 'Couper le son',
 };
 
 const en: Messages = {
@@ -623,6 +634,33 @@ const en: Messages = {
   khatmaDone: 'You’ve read the whole Quran',
   khatmaCount: (count) => `Full readings completed: ${count}`,
   newKhatma: 'Start a new reading',
+
+  nowPlaying: 'Now playing',
+  upNext: 'Up next',
+  volume: 'Volume',
+  mute: 'Mute',
 };
 
 export const MESSAGES: Record<Language, Messages> = { ar, fr, en };
+
+/** Sur ordinateur, on ne parle ni de téléphone ni de toucher. */
+export const DESKTOP_MESSAGES: Record<Language, Partial<Messages>> = {
+  ar: {
+    microphoneRefused: 'اسمح باستخدام الميكروفون من إعدادات Windows',
+    themeAutoHint: 'يتبع مظهر Windows',
+    markHint: 'انقر على آية للاستماع أو التسجيل أو وضع الفاصل',
+    fullscreenHint: 'انقر على النص للخروج من ملء الشاشة',
+  },
+  fr: {
+    microphoneRefused: 'Autorisez le micro dans les paramètres de Windows',
+    themeAutoHint: 'Suit le thème de Windows',
+    markHint: 'Cliquez sur un verset pour l’écouter, vous enregistrer ou poser le marque-page',
+    fullscreenHint: 'Cliquez sur le texte pour quitter le plein écran',
+  },
+  en: {
+    microphoneRefused: 'Allow the microphone in Windows settings',
+    themeAutoHint: 'Follows the Windows theme',
+    markHint: 'Click a verse to listen, record or place the bookmark',
+    fullscreenHint: 'Click the text to exit full screen',
+  },
+};

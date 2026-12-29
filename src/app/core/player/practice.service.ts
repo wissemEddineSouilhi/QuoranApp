@@ -36,6 +36,7 @@ export class PracticeService {
   /** À l'ouverture de l'écran : on part du verset en cours. */
   async enter(): Promise<void> {
     await this.player.pause();
+    await this.samples.stop();
     this.reset();
   }
 

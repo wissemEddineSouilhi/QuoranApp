@@ -1,6 +1,6 @@
 # تجويد
 
-Application d'écoute du Coran et d'entraînement au tajwid (Angular + Capacitor, iPhone et Android).
+Application d'écoute du Coran et d'entraînement au tajwid (Angular, avec Capacitor pour iPhone et Android, et Electron pour Windows).
 
 - **Écoute seule :** 114 sourates récitées par Maher al-Muaiqly, texte coloré et synchronisé, file, écoute hors ligne.
 - **Mode Lecture :** texte sans lecteur, place retenue, marque-page, sourates lues ; écoute d'un verset et enregistrement à la demande.
@@ -18,6 +18,40 @@ Puis ouvrir http://localhost:4200. Node.js 24 est installé dans le projet : rie
 ```powershell
 npm test
 ```
+
+## App Windows
+
+Même code que le téléphone, avec une disposition d'ordinateur dès que la fenêtre fait 800 px de large : bibliothèque sur le côté, recherche en haut, panneau « en cours » et barre de lecture en bas.
+
+Une seule fois :
+
+```powershell
+npm --prefix desktop install
+```
+
+Ouvrir l'app sans l'installer :
+
+```powershell
+npm run desktop
+```
+
+Créer l'installateur `desktop/release/Tajwid-Installation.exe` (GitHub Actions le crée aussi, résultat **windows**) :
+
+```powershell
+npm run desktop:dist
+```
+
+L'installateur n'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur ». Choisir alors **Informations complémentaires** > **Exécuter quand même**.
+
+| Raccourci | Action |
+|---|---|
+| Espace | Lecture ou pause |
+| Ctrl + → / ← | Sourate suivante ou précédente |
+| Ctrl + ↑ / ↓ | Volume |
+| Ctrl + K | Rechercher |
+| Clic droit sur une sourate de la bibliothèque | Options, téléchargement |
+
+L'adresse interne `app://tajwid` et l'identifiant `app.tajwid.desktop` ne doivent pas changer : les téléchargements et les enregistrements y sont rattachés.
 
 ## Compiler pour iPhone
 
@@ -57,7 +91,9 @@ npm test
 - `src/app/core/reading/` : mode Lecture (place, marque-page, sourates lues, enregistrement)
 - `src/app/core/i18n/` : textes de l'interface et fiches de règles dans les trois langues
 - `src/app/features/` : un dossier par écran
+- `src/app/desktop/` : disposition sur ordinateur
 - `src/app/shared/` : pochettes, mini-lecteur, barre, texte, panneaux
+- `desktop/` : enveloppe Electron pour Windows, avec ses propres dépendances
 - `assets/` : images d'origine de l'icône et de l'écran de démarrage
 
 Sources : texte de Quran Foundation, audio et minutages de QUL (Tarteel). Rien n'est envoyé : les enregistrements restent sur le téléphone.

@@ -8,6 +8,7 @@ import { ReadingService } from '../../core/reading/reading.service';
 import { ReadingVoiceService } from '../../core/reading/reading-voice.service';
 import { Recording } from '../../core/storage/recordings.service';
 import { SettingsService } from '../../core/storage/settings.service';
+import { LayoutService } from '../../core/ui/layout.service';
 import { NavigationService } from '../../core/ui/navigation.service';
 import { OverlayService } from '../../core/ui/overlay.service';
 import { IconComponent } from '../../shared/icon.component';
@@ -23,7 +24,7 @@ const FULLSCREEN_EXTRA_SIZE = 5;
   imports: [IconComponent, SurahNamePipe, TajweedTextComponent],
   templateUrl: './read.component.html',
   styleUrl: './read.component.css',
-  host: { '[class.fullscreen]': 'fullscreen()', '(document:keydown.escape)': 'fullscreen() && toggleFullscreen()' },
+  host: { '[class.fullscreen]': 'fullscreen()', '(document:keydown.escape)': 'fullscreen() && toggleFullscreen()', '(document:fullscreenchange)': 'followScreen()' },
 })
 export class ReadComponent implements OnDestroy {
   protected readonly i18n = inject(I18nService);
@@ -31,6 +32,7 @@ export class ReadComponent implements OnDestroy {
   protected readonly reading = inject(ReadingService);
   protected readonly navigation = inject(NavigationService);
   protected readonly overlay = inject(OverlayService);
+  private readonly layout = inject(LayoutService);
   protected readonly voice = inject(ReadingVoiceService);
   protected readonly samples = inject(SamplePlayer);
   private readonly settings = inject(SettingsService);
@@ -71,6 +73,7 @@ export class ReadComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this.saveTimer !== undefined) this.savePlace();
+    if (this.fullscreen()) this.layout.setFullscreen(false);
     this.stopTracking();
     this.stopSounds();
   }
@@ -150,8 +153,14 @@ export class ReadComponent implements OnDestroy {
     const verse = this.reading.place(this.surahId());
     this.stopTracking();
     this.fullscreen.update((fullscreen) => !fullscreen);
+    this.layout.setFullscreen(this.fullscreen());
     if (this.fullscreen()) this.overlay.notify(this.t().fullscreenHint);
     this.restore(verse);
+  }
+
+  /** Échap ferme le plein écran de l'ordinateur sans passer par l'app. */
+  protected followScreen(): void {
+    if (!document.fullscreenElement && this.fullscreen()) this.toggleFullscreen();
   }
 
   protected async finish(): Promise<void> {

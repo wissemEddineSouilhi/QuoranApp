@@ -68,3 +68,41 @@ nav .active {
 .toast.visible {
   opacity: 1;
 }
+
+/* Ordinateur : bibliothèque, page, panneau « en cours » et barre de lecture. */
+:host(.desktop) {
+  display: grid;
+  grid-template:
+    'top top top' auto
+    'side main now' minmax(0, 1fr)
+    'bar bar bar' auto / minmax(15rem, 19rem) minmax(0, 1fr) auto;
+  gap: 0 0.5rem;
+  padding: 0 0.5rem;
+  background: var(--shell);
+}
+
+app-top-bar { grid-area: top; }
+app-sidebar { grid-area: side; margin-bottom: 0.5rem; }
+app-player-bar { grid-area: bar; }
+
+app-now-playing {
+  grid-area: now;
+  width: 19rem;
+  margin-bottom: 0.5rem;
+}
+
+:host(.desktop) .screen {
+  grid-area: main;
+  margin-bottom: 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--ground);
+  overflow: hidden;
+}
+
+:host(.desktop) .toast {
+  bottom: 7rem;
+}
+
+@media (max-width: 1099px) {
+  app-now-playing { display: none; }
+}
